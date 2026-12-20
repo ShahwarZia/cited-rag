@@ -5,6 +5,7 @@ description = "RAG backend that cites its sources"
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
+    "httpx>=0.29.0",
     "pdfplumber>=0.11.11",
     "pydantic>=2.14.4",
 ]
@@ -15,6 +16,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "anyio>=4.16.0",
     "mypy",
     "pytest",
     "pytest-cov",
