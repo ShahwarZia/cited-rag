@@ -120,8 +120,19 @@ def test_overlap_mid_token_when_no_word_start() -> None:
 
 
 def test_hard_cut_falls_back_to_fresh_start_when_overlap_adds_nothing() -> None:
-    chunks = run("abcd efghijkl", 4, overlap=3)
-    assert texts(chunks)[:2] == ["abcd", "efgh"]
+    # The overlap starts at "cd", but a long whitespace run then an oversized token follow.
+    chunks = run("ab cd" + " " * 10 + "efghijklmnop", 6, overlap=4)
+    assert texts(chunks) == ["ab cd", "efghij", "klmnop"]
+
+
+def test_overlap_does_not_chop_a_single_word_heading() -> None:
+    chunks = run("Abstract\n\n" + "word " * 250, 1000, overlap=150)
+    assert texts(chunks)[0] == "Abstract"
+    assert texts(chunks)[1].startswith("word")
+
+
+def test_overlap_does_not_chop_a_short_single_word_chunk() -> None:
+    assert texts(run("hello world foo", 10, overlap=8)) == ["hello", "world foo"]
 
 
 def test_overlap_dropped_when_it_leaves_no_room() -> None:

@@ -57,12 +57,20 @@ def _boundary_end(text: str, start: int, floor: int, size: int, total_end: int) 
 
 
 def _overlap_start(text: str, start: int, end: int, overlap: int) -> int:
-    """Where the next chunk begins: up to ``overlap`` characters back, at a word start if any."""
+    """Where the next chunk begins: up to ``overlap`` characters back, at a word start if any.
+
+    Without a word start in range, step back mid-token only if the chunk itself ended mid-token;
+    otherwise start at ``end`` so a whole word is never cut in half.
+    """
+    if overlap == 0:
+        return end
     low = max(end - overlap, start + 1)
     for index in range(low, end):
         if not text[index].isspace() and text[index - 1].isspace():
             return index
-    return low
+    if end < len(text) and not text[end].isspace():
+        return low
+    return end
 
 
 def chunk_page(page: PageText, config: ChunkConfig, *, start_index: int = 0) -> list[TextChunk]:
