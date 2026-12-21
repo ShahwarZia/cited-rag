@@ -36,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_CORS_ORIGINS = ("http://localhost:3000",)
 _FALLBACK_FILENAME = "upload.pdf"
+_FALLBACK_DOWNLOAD_NAME = "document.pdf"
 
 
 class AskRequest(BaseModel):
@@ -49,6 +50,18 @@ class AskRequest(BaseModel):
     document_ids: list[UUID] | None = None
     source_types: list[SourceType] | None = None
     rrf_k: int = Field(default=60, ge=1)
+
+
+def _inline_disposition(filename: str) -> str:
+    """Build a Content-Disposition value from a filename that is safe to place in a header.
+
+    Control characters, quotes, backslashes and non-ASCII characters are dropped, so the value
+    can neither break out of the quoted string nor inject headers.
+    """
+    safe = "".join(
+        char for char in filename if char.isascii() and char.isprintable() and char not in '"\\'
+    ).strip()
+    return f'inline; filename="{safe or _FALLBACK_DOWNLOAD_NAME}"'
 
 
 def _get_service(request: Request) -> RagService:
@@ -81,6 +94,22 @@ async def upload_document(file: UploadFile, service: ServiceDep) -> IngestResult
 @router.get("/documents")
 async def list_documents(service: ServiceDep) -> list[StoredDocument]:
     return await service.list_documents()
+
+
+@router.get("/documents/{document_id}/file")
+async def get_document_file(document_id: UUID, service: ServiceDep) -> Response:
+    found = await service.get_document_file(document_id)
+    if found is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document file not found")
+    document, data = found
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": _inline_disposition(document.filename),
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.delete("/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

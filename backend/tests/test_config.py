@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from cited_rag import config
 from cited_rag.config import ApiSettings, Settings, create_service_context, load_settings
 from cited_rag.rag.service import RagService
+from cited_rag.store.files import LocalFileStore
 from cited_rag.store.postgres import PostgresChunkStore
 
 pytestmark = pytest.mark.usefixtures("isolated_env")
@@ -27,6 +28,7 @@ def test_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.ollama_chat_model == "qwen3.5:4b"
     assert settings.ollama_num_ctx == 8192
     assert settings.embedding_dimensions == 768
+    assert settings.upload_dir == Path("../data/uploads")
     assert settings.cors_origins == ["http://localhost:3000"]
 
 
@@ -34,10 +36,12 @@ def test_env_vars_override_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "dsn")
     monkeypatch.setenv("OLLAMA_CHAT_MODEL", "other")
     monkeypatch.setenv("OLLAMA_NUM_CTX", "4096")
+    monkeypatch.setenv("UPLOAD_DIR", "/srv/pdfs")
     monkeypatch.setenv("CORS_ORIGINS", '["https://a.example", "https://b.example"]')
     settings = load_settings()
     assert settings.ollama_chat_model == "other"
     assert settings.ollama_num_ctx == 4096
+    assert settings.upload_dir == Path("/srv/pdfs")
     assert settings.cors_origins == ["https://a.example", "https://b.example"]
 
 
@@ -107,6 +111,7 @@ def _settings() -> Settings:
         ollama_chat_model="chat",
         ollama_num_ctx=1024,
         embedding_dimensions=8,
+        upload_dir=Path("uploads-under-test"),
     )
 
 
@@ -123,6 +128,9 @@ async def test_create_service_context_wires_and_closes(monkeypatch: pytest.Monke
         assert store.kwargs == {"dsn": "dsn", "embedding_dimensions": 8}
         assert embedder.kwargs == {"base_url": "http://ollama:1", "model": "emb", "dimensions": 8}
         assert chat.kwargs == {"base_url": "http://ollama:1", "model": "chat", "num_ctx": 1024}
+        file_store = service._file_store
+        assert isinstance(file_store, LocalFileStore)
+        assert file_store._root == Path("uploads-under-test")
         events.append("use")
     assert events == [
         "open store",

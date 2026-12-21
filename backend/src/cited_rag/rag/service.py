@@ -1,5 +1,6 @@
 """Framework-free RAG service: ingestion and citation-grounded question answering."""
 
+import asyncio
 from collections.abc import Sequence
 from pathlib import Path
 from uuid import UUID
@@ -17,6 +18,7 @@ from cited_rag.rag.prompts import (
 )
 from cited_rag.rag.verify import parse_raw_answer, verify_answer
 from cited_rag.store.base import ChunkStore, SearchMode, StoredDocument
+from cited_rag.store.files import FileStore
 
 
 class RagService:
@@ -30,10 +32,12 @@ class RagService:
         *,
         chunk_config: ChunkConfig | None = None,
         max_context_chars: int = DEFAULT_MAX_CONTEXT_CHARS,
+        file_store: FileStore | None = None,
     ) -> None:
         if max_context_chars <= 0:
             raise ValueError("max_context_chars must be positive")
         self._store = store
+        self._file_store = file_store
         self._embedder = embedder
         self._chat_model = chat_model
         self._chunk_config = chunk_config
@@ -41,11 +45,16 @@ class RagService:
 
     async def ingest_bytes(self, data: bytes, *, filename: str) -> IngestResult:
         """Ingest a PDF from raw bytes."""
-        return await self._ingest(extract_pdf_bytes(data, filename=filename))
+        result = await self._ingest(extract_pdf_bytes(data, filename=filename))
+        await self._save_file(result.document.id, data)
+        return result
 
     async def ingest_file(self, path: Path) -> IngestResult:
         """Ingest a PDF from a file on disk."""
-        return await self._ingest(extract_pdf(path))
+        result = await self._ingest(extract_pdf(path))
+        if self._file_store is not None:
+            await self._save_file(result.document.id, await asyncio.to_thread(path.read_bytes))
+        return result
 
     async def _ingest(self, doc: ParsedDocument) -> IngestResult:
         chunks = chunk_document(doc, self._chunk_config)
@@ -53,13 +62,30 @@ class RagService:
         stored = await self._store.save_document(doc, chunks, embeddings)
         return IngestResult(document=stored, chunk_count=len(chunks))
 
+    async def _save_file(self, document_id: UUID, data: bytes) -> None:
+        if self._file_store is not None:
+            await self._file_store.save(document_id, data)
+
     async def list_documents(self) -> list[StoredDocument]:
         """Return all documents, newest first."""
         return await self._store.list_documents()
 
     async def delete_document(self, document_id: UUID) -> bool:
-        """Delete a document; return whether it existed."""
-        return await self._store.delete_document(document_id)
+        """Delete a document and its stored file; return whether the document existed."""
+        deleted = await self._store.delete_document(document_id)
+        if deleted and self._file_store is not None:
+            await self._file_store.delete(document_id)
+        return deleted
+
+    async def get_document_file(self, document_id: UUID) -> tuple[StoredDocument, bytes] | None:
+        """Return a document and its original PDF bytes, or None if either is missing."""
+        document = await self._store.get_document(document_id)
+        if document is None or self._file_store is None:
+            return None
+        data = await self._file_store.load(document_id)
+        if data is None:
+            return None
+        return document, data
 
     async def ask(
         self,

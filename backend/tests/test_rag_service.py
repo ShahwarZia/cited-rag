@@ -2,10 +2,10 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from fakes import FakeChatModel, FakeEmbedder, FakeStore, answer_json, make_result
+from fakes import FakeChatModel, FakeEmbedder, FakeFileStore, FakeStore, answer_json, make_result
 from pdf_builder import build_pdf
 
-from cited_rag.errors import PdfIngestionError, ProviderError
+from cited_rag.errors import PdfIngestionError, ProviderError, StoreError
 from cited_rag.models import ChunkConfig
 from cited_rag.rag.models import RawAnswer
 from cited_rag.rag.prompts import NOT_FOUND_ANSWER
@@ -20,12 +20,18 @@ def _service(
     *,
     chunk_config: ChunkConfig | None = None,
     max_context_chars: int = 12_000,
+    file_store: FakeFileStore | None = None,
 ) -> tuple[RagService, FakeStore, FakeEmbedder, FakeChatModel]:
     store = store or FakeStore()
     embedder = FakeEmbedder()
     chat = chat or FakeChatModel()
     service = RagService(
-        store, embedder, chat, chunk_config=chunk_config, max_context_chars=max_context_chars
+        store,
+        embedder,
+        chat,
+        chunk_config=chunk_config,
+        max_context_chars=max_context_chars,
+        file_store=file_store,
     )
     return service, store, embedder, chat
 
@@ -53,6 +59,49 @@ async def test_ingest_file(tmp_path: Path) -> None:
     assert store.saved[0][1][0].text == "Hello file"
 
 
+async def test_ingest_bytes_stores_the_original_pdf() -> None:
+    files = FakeFileStore()
+    service, _, _, _ = _service(file_store=files)
+    data = build_pdf(["Keep my bytes"])
+    result = await service.ingest_bytes(data, filename="keep.pdf")
+    assert files.files == {result.document.id: data}
+
+
+async def test_ingest_file_stores_the_original_pdf(tmp_path: Path) -> None:
+    files = FakeFileStore()
+    path = tmp_path / "notes.pdf"
+    data = build_pdf(["Keep my file"])
+    path.write_bytes(data)
+    service, _, _, _ = _service(file_store=files)
+    result = await service.ingest_file(path)
+    assert files.files == {result.document.id: data}
+
+
+async def test_ingest_without_file_store_stores_no_file(tmp_path: Path) -> None:
+    path = tmp_path / "notes.pdf"
+    path.write_bytes(build_pdf(["No file store"]))
+    service, store, _, _ = _service()
+    await service.ingest_bytes(build_pdf(["Bytes"]), filename="a.pdf")
+    await service.ingest_file(path)
+    assert len(store.saved) == 2
+
+
+async def test_failed_ingest_stores_no_file() -> None:
+    files = FakeFileStore()
+    service, _, _, _ = _service(file_store=files)
+    with pytest.raises(PdfIngestionError):
+        await service.ingest_bytes(b"not a pdf", filename="x.pdf")
+    assert files.files == {}
+
+
+async def test_ingest_propagates_file_store_errors() -> None:
+    files = FakeFileStore()
+    files.error = StoreError("File storage operation failed")
+    service, _, _, _ = _service(file_store=files)
+    with pytest.raises(StoreError):
+        await service.ingest_bytes(build_pdf(["Text"]), filename="a.pdf")
+
+
 async def test_ingest_bad_pdf_raises_domain_error() -> None:
     service, store, _, _ = _service()
     with pytest.raises(PdfIngestionError):
@@ -67,6 +116,55 @@ async def test_list_and_delete_documents() -> None:
     assert await service.delete_document(ingested.document.id) is True
     assert await service.delete_document(ingested.document.id) is False
     assert await service.list_documents() == []
+
+
+async def test_delete_document_removes_the_stored_file_only_when_it_existed() -> None:
+    files = FakeFileStore()
+    service, _, _, _ = _service(file_store=files)
+    kept = await service.ingest_bytes(build_pdf(["Kept"]), filename="kept.pdf")
+    gone = await service.ingest_bytes(build_pdf(["Gone"]), filename="gone.pdf")
+    assert await service.delete_document(gone.document.id) is True
+    assert set(files.files) == {kept.document.id}
+    # An unknown id must not touch the file store, even if a stray file exists under it.
+    stray = uuid4()
+    files.files[stray] = b"stray"
+    assert await service.delete_document(stray) is False
+    assert stray in files.files
+
+
+async def test_delete_document_without_file_store() -> None:
+    service, _, _, _ = _service()
+    ingested = await service.ingest_bytes(build_pdf(["Text"]), filename="a.pdf")
+    assert await service.delete_document(ingested.document.id) is True
+
+
+async def test_get_document_file_returns_document_and_bytes() -> None:
+    files = FakeFileStore()
+    service, _, _, _ = _service(file_store=files)
+    data = build_pdf(["Serve me"])
+    ingested = await service.ingest_bytes(data, filename="serve.pdf")
+    assert await service.get_document_file(ingested.document.id) == (ingested.document, data)
+
+
+async def test_get_document_file_missing_document_returns_none() -> None:
+    files = FakeFileStore()
+    service, _, _, _ = _service(file_store=files)
+    files.files[(missing := uuid4())] = b"orphan file"
+    assert await service.get_document_file(missing) is None
+
+
+async def test_get_document_file_missing_file_returns_none() -> None:
+    files = FakeFileStore()
+    service, _, _, _ = _service(file_store=files)
+    ingested = await service.ingest_bytes(build_pdf(["Text"]), filename="a.pdf")
+    files.files.clear()
+    assert await service.get_document_file(ingested.document.id) is None
+
+
+async def test_get_document_file_without_file_store_returns_none() -> None:
+    service, _, _, _ = _service()
+    ingested = await service.ingest_bytes(build_pdf(["Text"]), filename="a.pdf")
+    assert await service.get_document_file(ingested.document.id) is None
 
 
 async def test_ask_grounded_answer() -> None:
