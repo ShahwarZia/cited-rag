@@ -97,10 +97,14 @@ async def _configure_connection(conn: psycopg.AsyncConnection[Any]) -> None:
 
     Searches pass embeddings as arrays cast with ``::vector``, so registration is optional. It
     must not stop a fresh database from handing out the connection ``ensure_schema`` needs.
+    The type lookups open a transaction, so the connection is always rolled back to IDLE, which
+    the pool requires after ``configure``.
     """
     try:
         await register_vector_async(conn)
     except psycopg.ProgrammingError:
+        pass
+    finally:
         await conn.rollback()
 
 

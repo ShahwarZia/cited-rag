@@ -455,7 +455,7 @@ async def test_configure_connection_registers_vector(monkeypatch: pytest.MonkeyP
     conn = FakeVectorConnection()
     await postgres._configure_connection(conn)  # type: ignore[arg-type]
     assert registered == [conn]
-    assert not conn.rolled_back
+    assert conn.rolled_back
 
 
 async def test_configure_connection_tolerates_missing_extension(
