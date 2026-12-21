@@ -24,6 +24,8 @@ from cited_rag.rag import (
 )
 from cited_rag.store import (
     ChunkStore,
+    FileStore,
+    LocalFileStore,
     PostgresChunkStore,
     SearchMode,
     SearchResult,
@@ -44,7 +46,9 @@ __all__ = [
     "ChunkStore",
     "CitedRagError",
     "Embedder",
+    "FileStore",
     "IngestResult",
+    "LocalFileStore",
     "OllamaChatModel",
     "OllamaEmbedder",
     "PageText",

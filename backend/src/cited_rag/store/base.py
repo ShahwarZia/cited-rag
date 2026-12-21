@@ -61,6 +61,10 @@ class ChunkStore(Protocol):
         """Return all documents, newest first."""
         ...
 
+    async def get_document(self, document_id: UUID) -> StoredDocument | None:
+        """Return one document, or None if it does not exist."""
+        ...
+
     async def delete_document(self, document_id: UUID) -> bool:
         """Delete a document and its chunks; return whether it existed."""
         ...

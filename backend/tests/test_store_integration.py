@@ -58,6 +58,8 @@ async def test_store_round_trip_against_live_postgres() -> None:
             again = await store.save_document(doc, chunks, embeddings)
             assert again.id == stored.id
             assert stored.id in {d.id for d in await store.list_documents()}
+            assert await store.get_document(stored.id) == stored
+            assert await store.get_document(uuid4()) is None
 
             vector = await store.search(
                 query_text="", query_embedding=one_hot(0), mode="vector", document_ids=[stored.id]

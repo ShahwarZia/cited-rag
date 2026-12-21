@@ -154,6 +154,8 @@ def test_package_exports_store_api() -> None:
         "StoredDocument",
         "SearchResult",
         "ChunkStore",
+        "FileStore",
+        "LocalFileStore",
         "PostgresChunkStore",
         "load_init_sql",
     ):
@@ -244,6 +246,25 @@ async def test_list_documents_maps_rows(store: PostgresChunkStore, state: FakeSt
 
 async def test_list_documents_empty(store: PostgresChunkStore) -> None:
     assert await store.list_documents() == []
+
+
+async def test_get_document_maps_row(store: PostgresChunkStore, state: FakeState) -> None:
+    doc_id = uuid4()
+    state.fetchone_results = [doc_row(doc_id)]
+    doc = await store.get_document(doc_id)
+    assert doc is not None
+    assert doc.id == doc_id
+    assert doc.filename == "a.pdf"
+    sql, params = state.executed[0]
+    assert "FROM documents WHERE id" in sql
+    assert params == {"id": doc_id}
+
+
+async def test_get_document_missing_returns_none(
+    store: PostgresChunkStore, state: FakeState
+) -> None:
+    state.fetchone_results = [None]
+    assert await store.get_document(uuid4()) is None
 
 
 async def test_delete_document_true_and_false(store: PostgresChunkStore, state: FakeState) -> None:
@@ -339,6 +360,7 @@ async def test_driver_errors_become_credential_free_store_errors(
         store.ensure_schema(),
         store.save_document(make_doc(), make_chunks(), [[0.0] * DIMS] * 2),
         store.list_documents(),
+        store.get_document(uuid4()),
         store.delete_document(uuid4()),
         store.search(query_text="cats", query_embedding=[0.1, 0.2, 0.3]),
     ]
