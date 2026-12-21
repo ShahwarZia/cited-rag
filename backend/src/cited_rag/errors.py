@@ -9,6 +9,13 @@ class PdfIngestionError(CitedRagError):
     """Raised when a PDF cannot be ingested."""
 
 
+class StoreError(CitedRagError):
+    """Raised when a chunk store operation fails or receives invalid input.
+
+    Messages never contain connection strings, credentials or hostnames.
+    """
+
+
 class ProviderError(CitedRagError):
     """Raised when a model provider request fails or returns an invalid response.
 
