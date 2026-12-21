@@ -13,6 +13,15 @@ from cited_rag.providers import (
     OllamaChatModel,
     OllamaEmbedder,
 )
+from cited_rag.rag import (
+    NOT_FOUND_ANSWER,
+    AskResponse,
+    IngestResult,
+    RagService,
+    RawAnswer,
+    RawCitation,
+    VerifiedCitation,
+)
 from cited_rag.store import (
     ChunkStore,
     PostgresChunkStore,
@@ -25,6 +34,8 @@ from cited_rag.store import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "NOT_FOUND_ANSWER",
+    "AskResponse",
     "ChatMessage",
     "ChatModel",
     "ChatResponse",
@@ -33,6 +44,7 @@ __all__ = [
     "ChunkStore",
     "CitedRagError",
     "Embedder",
+    "IngestResult",
     "OllamaChatModel",
     "OllamaEmbedder",
     "PageText",
@@ -40,12 +52,16 @@ __all__ = [
     "PdfIngestionError",
     "PostgresChunkStore",
     "ProviderError",
+    "RagService",
+    "RawAnswer",
+    "RawCitation",
     "SearchMode",
     "SearchResult",
     "SourceType",
     "StoreError",
     "StoredDocument",
     "TextChunk",
+    "VerifiedCitation",
     "__version__",
     "chunk_document",
     "chunk_page",

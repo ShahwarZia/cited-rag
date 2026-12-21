@@ -5,12 +5,22 @@ description = "RAG backend that cites its sources"
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi>=0.168.3",
     "httpx>=0.29.0",
     "pdfplumber>=0.11.11",
     "pgvector>=0.5.1",
     "psycopg[binary,pool]>=3.3.10",
     "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
+    "uvicorn>=0.58.0",
 ]
+
+[project.scripts]
+cited-rag = "cited_rag.cli:main"
+
+[tool.fastapi]
+entrypoint = "cited_rag.api:app"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14"]
