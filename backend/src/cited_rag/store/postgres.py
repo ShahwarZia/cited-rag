@@ -47,6 +47,7 @@ VALUES (
 )
 """.strip()
 _LIST_DOCUMENTS = f"SELECT {_DOCUMENT_COLUMNS} FROM documents ORDER BY created_at DESC, id"
+_GET_DOCUMENT = f"SELECT {_DOCUMENT_COLUMNS} FROM documents WHERE id = %(id)s"
 _DELETE_DOCUMENT = "DELETE FROM documents WHERE id = %(id)s"
 
 
@@ -231,6 +232,14 @@ class PostgresChunkStore:
                 await cur.execute(_LIST_DOCUMENTS)
                 rows = await cur.fetchall()
         return [_to_document(row) for row in rows]
+
+    async def get_document(self, document_id: UUID) -> StoredDocument | None:
+        """Return one document, or None if it does not exist."""
+        with _database_errors():
+            async with self._pool.connection() as conn, conn.cursor() as cur:
+                await cur.execute(_GET_DOCUMENT, {"id": document_id})
+                row = await cur.fetchone()
+        return None if row is None else _to_document(row)
 
     async def delete_document(self, document_id: UUID) -> bool:
         """Delete a document (its chunks cascade). Return whether a row was deleted."""

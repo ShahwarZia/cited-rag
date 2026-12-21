@@ -75,6 +75,9 @@ class FakeStore:
     async def list_documents(self) -> list[StoredDocument]:
         return list(self.documents.values())
 
+    async def get_document(self, document_id: UUID) -> StoredDocument | None:
+        return self.documents.get(document_id)
+
     async def delete_document(self, document_id: UUID) -> bool:
         return self.documents.pop(document_id, None) is not None
 
@@ -101,6 +104,30 @@ class FakeStore:
             }
         )
         return self.results[:top_k]
+
+
+class FakeFileStore:
+    """Dict-backed FileStore; set ``error`` to make every operation raise it."""
+
+    def __init__(self) -> None:
+        self.files: dict[UUID, bytes] = {}
+        self.error: Exception | None = None
+
+    def _check(self) -> None:
+        if self.error is not None:
+            raise self.error
+
+    async def save(self, document_id: UUID, data: bytes) -> None:
+        self._check()
+        self.files[document_id] = data
+
+    async def load(self, document_id: UUID) -> bytes | None:
+        self._check()
+        return self.files.get(document_id)
+
+    async def delete(self, document_id: UUID) -> bool:
+        self._check()
+        return self.files.pop(document_id, None) is not None
 
 
 class FakeEmbedder:
@@ -152,7 +179,8 @@ class Harness:
     def __init__(self) -> None:
         self.store = FakeStore()
         self.chat = FakeChatModel()
-        self.service = RagService(self.store, FakeEmbedder(), self.chat)
+        self.files = FakeFileStore()
+        self.service = RagService(self.store, FakeEmbedder(), self.chat, file_store=self.files)
         self.opened = 0
         self.closed = 0
 

@@ -2,12 +2,14 @@
 
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from cited_rag.providers.ollama_chat import OllamaChatModel
 from cited_rag.providers.ollama_embed import OllamaEmbedder
 from cited_rag.rag.service import RagService
+from cited_rag.store.files import LocalFileStore
 from cited_rag.store.postgres import PostgresChunkStore
 
 ServiceFactory = Callable[[], AbstractAsyncContextManager[RagService]]
@@ -34,6 +36,7 @@ class Settings(ApiSettings):
     ollama_chat_model: str = "qwen3.5:4b"
     ollama_num_ctx: int = 8192
     embedding_dimensions: int = 768
+    upload_dir: Path = Path("../data/uploads")
 
 
 def load_settings() -> Settings:
@@ -68,4 +71,6 @@ async def create_service_context(settings: Settings) -> AsyncIterator[RagService
                 num_ctx=settings.ollama_num_ctx,
             )
         )
-        yield RagService(store, embedder, chat_model)
+        yield RagService(
+            store, embedder, chat_model, file_store=LocalFileStore(settings.upload_dir)
+        )

@@ -2,6 +2,7 @@ import subprocess
 import sys
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -18,6 +19,7 @@ from cited_rag.config import Settings
 from cited_rag.errors import PdfIngestionError, ProviderError, StoreError
 from cited_rag.rag.prompts import NOT_FOUND_ANSWER
 from cited_rag.rag.service import RagService
+from cited_rag.store.base import StoredDocument
 
 SECRET = "postgresql://user:hunter2@db.internal:5432/x http://10.0.0.5:11434"
 
@@ -59,6 +61,101 @@ def test_upload_list_and_delete(client: TestClient, harness: Harness) -> None:
     missing = client.delete(f"/documents/{document_id}")
     assert missing.status_code == 404
     assert missing.json() == {"detail": "Document not found"}
+
+
+def _upload(client: TestClient, filename: str, pdf: bytes) -> str:
+    response = client.post("/documents", files={"file": (filename, pdf)})
+    assert response.status_code == 201
+    return str(response.json()["document"]["id"])
+
+
+def test_get_document_file_serves_the_original_pdf(client: TestClient) -> None:
+    pdf = build_pdf(["Serve this PDF"])
+    document_id = _upload(client, "report.pdf", pdf)
+    response = client.get(f"/documents/{document_id}/file")
+    assert response.status_code == 200
+    assert response.content == pdf
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["content-disposition"] == 'inline; filename="report.pdf"'
+
+
+@pytest.mark.parametrize(
+    ("filename", "expected"),
+    [
+        ('we"ird\\name.pdf', "weirdname.pdf"),
+        ("résumé-日本.pdf", "rsum-.pdf"),
+        ("日本語.pdf", ".pdf"),
+        ("日本語", "document.pdf"),
+        ('""', "document.pdf"),
+        ("tab\tname.pdf", "tabname.pdf"),
+    ],
+)
+def test_get_document_file_sanitizes_content_disposition(
+    client: TestClient, harness: Harness, filename: str, expected: str
+) -> None:
+    # Seeded directly: the multipart layer percent-encodes quotes and tabs in upload names.
+    document = StoredDocument(
+        id=uuid4(),
+        filename=filename,
+        content_hash="a" * 64,
+        page_count=1,
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    harness.store.documents[document.id] = document
+    harness.files.files[document.id] = build_pdf(["Text"])
+    response = client.get(f"/documents/{document.id}/file")
+    assert response.status_code == 200
+    assert response.headers["content-disposition"] == f'inline; filename="{expected}"'
+
+
+@pytest.mark.parametrize(
+    ("filename", "expected"),
+    [
+        ("a\r\nX-Injected: 1.pdf", "aX-Injected: 1.pdf"),
+        ("  padded.pdf  ", "padded.pdf"),
+        ("\x00\x1f\x7f", "document.pdf"),
+        ("", "document.pdf"),
+    ],
+)
+def test_inline_disposition_strips_unsafe_characters(filename: str, expected: str) -> None:
+    assert api._inline_disposition(filename) == f'inline; filename="{expected}"'
+
+
+def test_get_document_file_unknown_document_is_404(client: TestClient) -> None:
+    response = client.get(f"/documents/{uuid4()}/file")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Document file not found"}
+
+
+def test_get_document_file_missing_file_is_404(client: TestClient, harness: Harness) -> None:
+    document_id = _upload(client, "a.pdf", build_pdf(["Text"]))
+    harness.files.files.clear()
+    response = client.get(f"/documents/{document_id}/file")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Document file not found"}
+
+
+def test_get_document_file_gone_after_delete(client: TestClient, harness: Harness) -> None:
+    document_id = _upload(client, "a.pdf", build_pdf(["Text"]))
+    assert client.delete(f"/documents/{document_id}").status_code == 204
+    assert harness.files.files == {}
+    assert client.get(f"/documents/{document_id}/file").status_code == 404
+
+
+def test_get_document_file_invalid_id_is_422(client: TestClient) -> None:
+    assert client.get("/documents/not-a-uuid/file").status_code == 422
+
+
+def test_get_document_file_store_error_is_503_without_leaking(
+    client: TestClient, harness: Harness
+) -> None:
+    document_id = _upload(client, "a.pdf", build_pdf(["Text"]))
+    harness.files.error = StoreError("File storage operation failed: /home/me/data/uploads/x.pdf")
+    response = client.get(f"/documents/{document_id}/file")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Storage service error"}
+    assert "/home/me" not in response.text
 
 
 def test_upload_without_usable_filename_uses_fallback(client: TestClient) -> None:
