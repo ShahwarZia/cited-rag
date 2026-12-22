@@ -46,6 +46,17 @@ The values shown are the recorded `hybrid` result for this question in
 
 To connect your own frontend, start with [`playground/README.md`](playground/README.md).
 
+## How a run works
+
+![One run in 14 numbered steps: upload a PDF (1 to 5), ask a question (6 to 13), check the source (14). Purple steps are this repo's code, green steps are you, Ollama or Supabase.](docs/how-a-run-works.svg)
+
+The local models run in three steps only: they embed the chunks (3) and the question (7), and write the
+answer (11). Code does the rest: chunking ([`chunking.py`](backend/src/cited_rag/chunking.py), 2), the
+hybrid search ([`queries.py`](backend/src/cited_rag/store/queries.py), 8), the prompt
+([`prompts.py`](backend/src/cited_rag/rag/prompts.py), 10) and the citation check
+([`verify.py`](backend/src/cited_rag/rag/verify.py), 12). The filename and page of a citation come from
+the database (9), never from the model.
+
 ## Architecture
 
 ```mermaid
