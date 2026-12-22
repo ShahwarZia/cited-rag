@@ -32,6 +32,7 @@
           :floating="mode === 'floating'"
           :minimized="minimized"
           :dragging="dragging"
+          :unread="unreadState"
           @ask="submitQuestion"
           @jump="jumpToCitation"
           @toggle-mode="toggleMode"
@@ -50,7 +51,21 @@ import { computed, onMounted, useTemplateRef } from "vue";
 
 import { useCitedRag } from "../composables/useCitedRag";
 import { useFloatingPanel } from "../composables/useFloatingPanel";
+import { type UnreadState, useUnreadNotice } from "../composables/useUnreadNotice";
 import { createCitedRagClient } from "../utils/apiClient";
+
+/** Lasting ring around the collapsed panel until its unread response is opened. */
+const UNREAD_RING: Record<UnreadState, string> = {
+  none: "",
+  answer: "ring-2 ring-emerald-500/80",
+  error: "ring-2 ring-rose-500/80",
+};
+/** Glow for the first seconds after a background response; it replaces the usual shadow. */
+const UNREAD_GLOW: Record<UnreadState, string> = {
+  none: "shadow-xl",
+  answer: "shadow-[0_0_20px_rgba(16,185,129,0.55)]",
+  error: "shadow-[0_0_20px_rgba(244,63,94,0.55)]",
+};
 
 const apiBase = useRuntimeConfig().public.apiBase;
 const client = createCitedRagClient(apiBase);
@@ -88,19 +103,24 @@ const {
   onPointerMove,
   onPointerUp,
 } = useFloatingPanel(chatPanel);
+/** The floating panel shrunk to its quick-ask bar; needed before the notice that watches it. */
+const collapsed = computed(() => mode.value === "floating" && minimized.value);
+const { unreadState, glowActive } = useUnreadNotice(asking, collapsed, history);
 
 /** Docked: a right-hand pane on desktop, stacked under the viewer on narrow screens. */
 const chatPanelClass = computed(() => {
   if (mode.value === "floating") {
     return [
       "fixed z-50 flex w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden",
-      "rounded-lg border border-default shadow-xl",
+      "rounded-lg border border-default transition-shadow duration-500",
       minimized.value ? "" : "h-[520px] max-h-[calc(100dvh-2rem)]",
+      UNREAD_RING[unreadState.value],
+      glowActive.value ? UNREAD_GLOW[unreadState.value] : "shadow-xl",
     ];
   }
   return [
-    "flex min-h-0 flex-col border-t border-default lg:w-[420px] lg:border-s lg:border-t-0",
-    minimized.value ? "" : "h-[45dvh] lg:h-auto",
+    "flex h-[45dvh] min-h-0 flex-col border-t border-default",
+    "lg:h-auto lg:w-[420px] lg:border-s lg:border-t-0",
   ];
 });
 const chatPanelStyle = computed(() =>

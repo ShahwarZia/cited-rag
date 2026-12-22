@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
+import { nextTick, onScopeDispose, ref, type Ref } from "vue";
 
 import {
   type Point,
@@ -13,7 +13,7 @@ export type PanelMode = "docked" | "floating";
 const FLOATING_SIZE_ESTIMATE: Size = { width: 380, height: 520 };
 
 /**
- * Dock/undock, minimize and drag state for a panel that floats in fixed position.
+ * Dock/undock, minimize (floating only) and drag state for a panel that floats in fixed position.
  * `panel` is the floating element, measured to keep it inside the viewport.
  */
 export function useFloatingPanel(panel: Readonly<Ref<HTMLElement | null>>) {
@@ -25,8 +25,9 @@ export function useFloatingPanel(panel: Readonly<Ref<HTMLElement | null>>) {
   /** Pointer position relative to the panel's corner, fixed when a drag starts. */
   let dragOffset: Point | null = null;
 
-  onMounted(() => window.addEventListener("resize", clampToViewport));
-  onBeforeUnmount(() => window.removeEventListener("resize", clampToViewport));
+  // Listens for as long as the caller's scope lives: a component until it unmounts, or a test.
+  window.addEventListener("resize", clampToViewport);
+  onScopeDispose(() => window.removeEventListener("resize", clampToViewport));
 
   async function toggleMode(): Promise<void> {
     if (mode.value === "docked") {
@@ -37,10 +38,15 @@ export function useFloatingPanel(panel: Readonly<Ref<HTMLElement | null>>) {
       clampToViewport();
     } else {
       mode.value = "docked";
+      // Docked has no collapsed state: the panel is always a full pane.
+      minimized.value = false;
     }
   }
 
   async function toggleMinimized(): Promise<void> {
+    if (mode.value === "docked") {
+      return;
+    }
     minimized.value = !minimized.value;
     // Expanding near the bottom edge would push the panel off screen.
     await nextTick();

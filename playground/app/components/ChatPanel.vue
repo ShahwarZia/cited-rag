@@ -1,5 +1,73 @@
 <template>
-  <section class="flex h-full min-h-0 flex-col bg-default">
+  <!-- Collapsed floating panel: a quick-ask bar that sends questions without opening the history. -->
+  <section v-if="collapsed" class="flex items-end gap-1 bg-default p-2">
+    <!-- Only the handle starts a drag, so typing or clicking in the bar never moves it. -->
+    <div
+      class="flex touch-none select-none items-center self-stretch px-0.5"
+      :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
+      aria-label="Drag to move the chat panel"
+      @pointerdown="emit('handlePointerDown', $event)"
+      @pointermove="emit('handlePointerMove', $event)"
+      @pointerup="emit('handlePointerUp', $event)"
+      @pointercancel="emit('handlePointerUp', $event)"
+    >
+      <UIcon name="i-lucide-grip-vertical" class="size-4 text-muted" />
+    </div>
+    <UTextarea
+      v-model="question"
+      autoresize
+      :rows="1"
+      :maxrows="4"
+      :placeholder="placeholder"
+      :disabled="!hasDocuments"
+      class="min-w-0 flex-1"
+      aria-label="Question"
+      @keydown="onQuestionKeydown"
+    />
+    <span
+      v-if="asking"
+      role="status"
+      aria-label="Waiting for the answer"
+      class="flex size-8 shrink-0 items-center justify-center"
+    >
+      <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-muted" />
+    </span>
+    <UButton
+      v-else-if="question.trim() !== ''"
+      icon="i-lucide-send"
+      size="sm"
+      aria-label="Ask"
+      :disabled="!canAsk"
+      @click="submit"
+    />
+    <UButton
+      icon="i-lucide-panel-right"
+      size="sm"
+      color="neutral"
+      variant="ghost"
+      aria-label="Dock chat panel"
+      title="Dock"
+      @click="emit('toggleMode')"
+    />
+    <div class="relative shrink-0">
+      <UButton
+        icon="i-lucide-chevron-up"
+        size="sm"
+        color="neutral"
+        variant="ghost"
+        :aria-label="EXPAND_LABELS[unread]"
+        title="Expand"
+        @click="emit('toggleMinimized')"
+      />
+      <span
+        v-if="unread !== 'none'"
+        class="pointer-events-none absolute end-1 top-1 size-2 rounded-full"
+        :class="unread === 'error' ? 'bg-rose-500' : 'bg-emerald-500'"
+      />
+    </div>
+  </section>
+
+  <section v-else class="flex h-full min-h-0 flex-col bg-default">
     <header class="flex flex-wrap items-center gap-2 border-b border-default px-3 py-2">
       <!-- Drag handle; pointer capture keeps the drag going outside it. -->
       <div
@@ -27,9 +95,10 @@
           @click="emit('toggleMode')"
         />
         <UButton
-          :icon="minimized ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-          :aria-label="minimized ? 'Expand' : 'Minimize'"
-          :title="minimized ? 'Expand' : 'Minimize'"
+          v-if="floating"
+          icon="i-lucide-chevron-down"
+          aria-label="Minimize chat"
+          title="Minimize"
           size="xs"
           color="neutral"
           variant="ghost"
@@ -37,7 +106,7 @@
         />
       </div>
 
-      <div v-show="!minimized" class="flex w-full flex-wrap items-center gap-3">
+      <div class="flex w-full flex-wrap items-center gap-3">
         <USelect
           v-model="searchMode"
           :items="SEARCH_MODE_ITEMS"
@@ -54,16 +123,17 @@
       </div>
     </header>
 
-    <div v-show="!minimized" ref="scroller" class="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
+    <div ref="scroller" class="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
       <p v-if="history.length === 0" class="text-sm text-muted">
         Ask a question about your documents. Answers cite the pages they come from; click a
         cited sentence to open its page.
       </p>
 
       <article v-for="turn in history" :key="turn.id" class="space-y-2">
-        <p class="ms-auto w-fit max-w-[90%] rounded-lg bg-primary/10 px-3 py-2 text-sm">
-          {{ turn.question }}
-        </p>
+        <!-- pre-wrap keeps the line breaks typed with Shift+Enter. -->
+        <p
+          class="ms-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-lg bg-primary/10 px-3 py-2 text-sm"
+        >{{ turn.question }}</p>
 
         <p v-if="turn.response === null && turn.error === null" class="flex items-center gap-2 text-sm text-muted">
           <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
@@ -95,13 +165,17 @@
       </article>
     </div>
 
-    <form v-show="!minimized" class="flex gap-2 border-t border-default p-3" @submit.prevent="submit">
-      <UInput
+    <form class="flex items-end gap-2 border-t border-default p-3" @submit.prevent="submit">
+      <UTextarea
         v-model="question"
-        :placeholder="hasDocuments ? 'Ask about your documents…' : 'Upload a PDF first'"
-        :disabled="asking || !hasDocuments"
-        class="flex-1"
+        autoresize
+        :rows="1"
+        :maxrows="4"
+        :placeholder="placeholder"
+        :disabled="!hasDocuments"
+        class="min-w-0 flex-1"
         aria-label="Question"
+        @keydown="onQuestionKeydown"
       />
       <UButton type="submit" label="Ask" icon="i-lucide-send" :loading="asking" :disabled="!canAsk" />
     </form>
@@ -112,6 +186,7 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 
 import type { QaTurn } from "../composables/useCitedRag";
+import type { UnreadState } from "../composables/useUnreadNotice";
 import type { SearchMode, VerifiedCitation } from "../types/api";
 
 const SEARCH_MODE_ITEMS: { label: string; value: SearchMode }[] = [
@@ -119,6 +194,12 @@ const SEARCH_MODE_ITEMS: { label: string; value: SearchMode }[] = [
   { label: "Vector", value: "vector" },
   { label: "Keyword", value: "keyword" },
 ];
+/** Spoken label of the expand button, so screen readers also learn what its dot shows. */
+const EXPAND_LABELS: Record<UnreadState, string> = {
+  none: "Expand chat",
+  answer: "Expand chat, new answer",
+  error: "Expand chat, the question failed",
+};
 
 const props = defineProps<{
   history: QaTurn[];
@@ -128,6 +209,8 @@ const props = defineProps<{
   floating: boolean;
   minimized: boolean;
   dragging: boolean;
+  /** A response that arrived while collapsed and has not been seen yet. */
+  unread: UnreadState;
 }>();
 const searchMode = defineModel<SearchMode>("searchMode", { required: true });
 const scopeToActiveDoc = defineModel<boolean>("scopeToActiveDoc", { required: true });
@@ -144,10 +227,24 @@ const emit = defineEmits<{
 const scroller = useTemplateRef<HTMLElement>("scroller");
 const question = ref("");
 
+/** The floating panel shrunk to the quick-ask bar. */
+const collapsed = computed(() => props.floating && props.minimized);
 const canAsk = computed(() => props.hasDocuments && !props.asking && question.value.trim() !== "");
+const placeholder = computed(() =>
+  props.hasDocuments ? "Ask about your documents…" : "Upload a PDF first",
+);
 
-// Follow the conversation: new turns and their answers scroll into view.
-watch(() => props.history, scrollToLatest, { deep: true, flush: "post" });
+// Follow the conversation: new turns, their answers, and the history when it is reopened.
+watch([() => props.history, collapsed], scrollToLatest, { deep: true, flush: "post" });
+
+/** Enter sends; Shift+Enter adds a line, and Enter that confirms an IME candidate is left alone. */
+function onQuestionKeydown(event: KeyboardEvent): void {
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
+    return;
+  }
+  event.preventDefault();
+  submit();
+}
 
 function submit(): void {
   if (!canAsk.value) {
