@@ -26,22 +26,39 @@ def _stream(body: bytes) -> bytes:
     return b"<< /Length %d >>\nstream\n" % len(body) + body + b"\nendstream"
 
 
-def _page_content(text: str) -> bytes:
+def _show_line(line: str, word_gap: float | None) -> str:
+    if word_gap is None:
+        return f"({_escape(line).decode('latin-1')}) Tj"
+    words = (f"({_escape(word).decode('latin-1')})" for word in line.split(" "))
+    move = f" {-1000 * word_gap:g} "  # TJ offsets are thousandths of the font size, to the left
+    return f"[{move.join(words)}] TJ"
+
+
+def _page_content(text: str, font_size: int, word_gap: float | None) -> bytes:
     if not text:
         return b""
-    ops = ["BT", "/F1 12 Tf", "14 TL", "72 720 Td"]
+    ops = ["BT", f"/F1 {font_size} Tf", "14 TL", "72 720 Td"]
     for line in text.split("\n"):
-        ops.append(f"({_escape(line).decode('latin-1')}) Tj")
+        ops.append(_show_line(line, word_gap))
         ops.append("T*")
     ops.append("ET")
     return "\n".join(ops).encode("latin-1")
 
 
-def build_pdf(pages: Sequence[str], *, unicode_map: Mapping[int, str] | None = None) -> bytes:
+def build_pdf(
+    pages: Sequence[str],
+    *,
+    unicode_map: Mapping[int, str] | None = None,
+    font_size: int = 12,
+    word_gap: float | None = None,
+) -> bytes:
     """Build a PDF with one page per string; lines are separated by newlines.
 
     ``unicode_map`` maps single-byte character codes to the text extraction should report,
     which lets tests embed characters Helvetica cannot encode directly.
+
+    ``word_gap`` replaces every space with a gap of that share of the font size, because LaTeX
+    PDFs hold gaps instead of space characters.
     """
     objects: list[bytes] = []  # object n is objects[n - 1]
     page_ids = [5 + 2 * i for i in range(len(pages))]
@@ -58,7 +75,7 @@ def build_pdf(pages: Sequence[str], *, unicode_map: Mapping[int, str] | None = N
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
             f"/Resources << /Font << /F1 3 0 R >> >> /Contents {content_id} 0 R >>".encode("ascii")
         )
-        objects.append(_stream(_page_content(text)))
+        objects.append(_stream(_page_content(text, font_size, word_gap)))
 
     out = bytearray(b"%PDF-1.4\n")
     offsets: list[int] = []

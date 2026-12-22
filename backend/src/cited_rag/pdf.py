@@ -12,6 +12,11 @@ from cited_rag.text import clean_text
 
 DEFAULT_MAX_BYTES = 20_000_000
 DEFAULT_MAX_PAGES = 200
+# A gap wider than this share of the font size separates two words. LaTeX PDFs hold gaps instead of
+# spaces, and pdfplumber's default of 3 points glued 18-39% of the letters in the three evaluation
+# papers into runs of over 20. This ratio leaves no such run; x_tolerance=1.5 still glued three lines
+# of small print, and 0.15 is only just below the narrowest word gap measured (0.152).
+_X_TOLERANCE_RATIO = 0.1
 
 
 def extract_pdf_bytes(
@@ -36,7 +41,10 @@ def extract_pdf_bytes(
         with pdfplumber.open(BytesIO(data)) as pdf:
             page_count = len(pdf.pages)
             if 1 <= page_count <= max_pages:
-                raw_pages = [page.extract_text() or "" for page in pdf.pages]
+                raw_pages = [
+                    page.extract_text(x_tolerance_ratio=_X_TOLERANCE_RATIO) or ""
+                    for page in pdf.pages
+                ]
     except Exception:  # noqa: BLE001 - pdfminer raises many unrelated types for bad input
         raise PdfIngestionError("Could not read PDF file") from None
 

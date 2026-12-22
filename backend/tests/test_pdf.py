@@ -26,6 +26,21 @@ def test_blank_pages_skipped_keeping_true_page_numbers() -> None:
     assert [p.page_number for p in doc.pages] == [2, 4]
 
 
+@pytest.mark.parametrize("font_size", [12, 7])
+@pytest.mark.parametrize(
+    ("gap", "expected"),
+    [
+        pytest.param(0.16, "Dense Passage Retrieval", id="tight-word-gap"),
+        pytest.param(0.08, "DensePassageRetrieval", id="kerning"),
+    ],
+)
+def test_word_gaps_are_judged_relative_to_font_size(
+    font_size: int, gap: float, expected: str
+) -> None:
+    data = build_pdf(["Dense Passage Retrieval"], font_size=font_size, word_gap=gap)
+    assert extract_pdf_bytes(data, filename="a.pdf").pages[0].text == expected
+
+
 def test_control_and_bidi_characters_stripped() -> None:
     data = build_pdf(["ab~cd\x01ef"], unicode_map={0x7E: "\u202e", 0x01: "\x07"})
     doc = extract_pdf_bytes(data, filename="a.pdf")
