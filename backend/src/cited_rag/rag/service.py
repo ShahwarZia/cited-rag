@@ -17,7 +17,7 @@ from cited_rag.rag.prompts import (
     format_context,
 )
 from cited_rag.rag.verify import parse_raw_answer, verify_answer
-from cited_rag.store.base import ChunkStore, SearchMode, StoredDocument
+from cited_rag.store.base import ChunkStore, SearchMode, SearchResult, StoredDocument
 from cited_rag.store.files import FileStore
 
 
@@ -87,6 +87,35 @@ class RagService:
             return None
         return document, data
 
+    async def retrieve(
+        self,
+        question: str,
+        *,
+        mode: SearchMode = "hybrid",
+        top_k: int = 5,
+        document_ids: Sequence[UUID] | None = None,
+        source_types: Sequence[SourceType] | None = None,
+        rrf_k: int = 60,
+    ) -> list[SearchResult]:
+        """Return the chunks that best match a question, best first."""
+        if not question.strip():
+            raise ValueError("question must not be blank")
+        if top_k <= 0:
+            raise ValueError("top_k must be positive")
+        if rrf_k <= 0:
+            raise ValueError("rrf_k must be positive")
+
+        query_embedding = None if mode == "keyword" else await self._embedder.embed_query(question)
+        return await self._store.search(
+            query_text=question,
+            query_embedding=query_embedding,
+            mode=mode,
+            top_k=top_k,
+            document_ids=document_ids,
+            source_types=source_types,
+            rrf_k=rrf_k,
+        )
+
     async def ask(
         self,
         question: str,
@@ -98,17 +127,8 @@ class RagService:
         rrf_k: int = 60,
     ) -> AskResponse:
         """Answer a question from retrieved chunks, or refuse when they lack evidence."""
-        if not question.strip():
-            raise ValueError("question must not be blank")
-        if top_k <= 0:
-            raise ValueError("top_k must be positive")
-        if rrf_k <= 0:
-            raise ValueError("rrf_k must be positive")
-
-        query_embedding = None if mode == "keyword" else await self._embedder.embed_query(question)
-        results = await self._store.search(
-            query_text=question,
-            query_embedding=query_embedding,
+        results = await self.retrieve(
+            question,
             mode=mode,
             top_k=top_k,
             document_ids=document_ids,
