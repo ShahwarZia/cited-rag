@@ -1,0 +1,29 @@
+[
+  {
+    "filename": "dpr_2020.pdf",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "authors": "Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, Wen-tau Yih",
+    "venue": "EMNLP 2020",
+    "license": "CC BY 4.0",
+    "url": "https://aclanthology.org/2020.emnlp-main.550.pdf",
+    "sha256": "2abfc7991519be2b8ce30215905516fdb593218b7bf59e50ece0d8a088a7c4d5"
+  },
+  {
+    "filename": "alce_2023.pdf",
+    "title": "Enabling Large Language Models to Generate Text with Citations",
+    "authors": "Tianyu Gao, Howard Yen, Jiatong Yu, Danqi Chen",
+    "venue": "EMNLP 2023",
+    "license": "CC BY 4.0",
+    "url": "https://aclanthology.org/2023.emnlp-main.398.pdf",
+    "sha256": "ae9868f07f0f7ffaae5346778f79b7827d9ec6b13b1e6aae4dff6b2ffc37a2e1"
+  },
+  {
+    "filename": "lost_in_the_middle_2024.pdf",
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "authors": "Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang",
+    "venue": "TACL 2024",
+    "license": "CC BY 4.0",
+    "url": "https://aclanthology.org/2024.tacl-1.9.pdf",
+    "sha256": "f37f6fabe0fe0d8c73b67579cd115dbf14e282cfb7b7af655ae8109638402c9b"
+  }
+]
