@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="1224" viewBox="0 0 440 962" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">One cited-rag run in 14 steps</title>
+  <desc id="desc">Upload a PDF: 1. You upload the PDF (POST /documents); 2. Extract pages, cut into chunks (pdf.py, chunking.py: page + offsets kept); 3. Ollama embeds each chunk (nomic-embed-text, 768 numbers); 4. Supabase stores text and vectors (pgvector HNSW + GIN full text); 5. Save the original PDF (LocalFileStore, data/uploads/). Ask a question: 6. You ask (POST /ask, mode = hybrid); 7. Ollama embeds the question (search_query: prefix); 8. One SQL query, two rankings (vector rank + keyword rank, fused by RRF); 9. Supabase returns the top 5 chunks (filename and page come from here); 10. Build the prompt (escaped sources S1 to S5 + JSON schema); 11. qwen3.5:4b answers in JSON (with [S1] markers and quotes); 12. Verify the answer (drop unknown IDs, check quotes, or refuse); 13. Return the answer with citations (AskResponse JSON). Check the source: 14. You click a claim, the PDF opens at that page (GET /documents/{id}/file + pdfjs).</desc>
+  <style>
+    .bg { fill: #ffffff; } .card { fill: none; stroke: #c9c9c5; }
+    .h { font-size: 16px; font-weight: 500; } .t { font-size: 14px; } .h, .t { fill: #1f1f1e; }
+    .s { font-size: 12px; fill: #5f5e5a; } .k { font-size: 12px; } .n { font-size: 12px; font-weight: 500; }
+    .o { fill: #cecbf6; } .ot { fill: #26215c; } .x { fill: #9fe1cb; } .xt { fill: #04342c; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1f1f1e; } .card { stroke: #55544f; } .h, .t { fill: #f0efea; } .s { fill: #b4b2a9; }
+    }
+  </style>
+  <rect class="bg" width="440" height="962" rx="12"/>
+  <rect class="o" x="16" y="16" width="68" height="20" rx="8"/><text class="ot k" x="50" y="30" text-anchor="middle">Our code</text>
+  <rect class="x" x="92" y="16" width="140" height="20" rx="8"/><text class="xt k" x="162" y="30" text-anchor="middle">You or outside system</text>
+
+  <text class="h" x="16" y="68">Upload a PDF</text>
+  <rect class="card" x="16.5" y="80.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="100" r="12"/><text class="xt n" x="38" y="104" text-anchor="middle">1</text>
+  <text class="t" x="60" y="101">You upload the PDF</text><text class="s" x="60" y="119">POST /documents</text>
+  <rect class="card" x="16.5" y="136.5" width="407" height="50" rx="8"/><circle class="o" cx="38" cy="156" r="12"/><text class="ot n" x="38" y="160" text-anchor="middle">2</text>
+  <text class="t" x="60" y="157">Extract pages, cut into chunks</text><text class="s" x="60" y="175">pdf.py, chunking.py: page + offsets kept</text>
+  <rect class="card" x="16.5" y="192.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="212" r="12"/><text class="xt n" x="38" y="216" text-anchor="middle">3</text>
+  <text class="t" x="60" y="213">Ollama embeds each chunk</text><text class="s" x="60" y="231">nomic-embed-text, 768 numbers</text>
+  <rect class="card" x="16.5" y="248.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="268" r="12"/><text class="xt n" x="38" y="272" text-anchor="middle">4</text>
+  <text class="t" x="60" y="269">Supabase stores text and vectors</text><text class="s" x="60" y="287">pgvector HNSW + GIN full text</text>
+  <rect class="card" x="16.5" y="304.5" width="407" height="50" rx="8"/><circle class="o" cx="38" cy="324" r="12"/><text class="ot n" x="38" y="328" text-anchor="middle">5</text>
+  <text class="t" x="60" y="325">Save the original PDF</text><text class="s" x="60" y="343">LocalFileStore, data/uploads/</text>
+
+  <text class="h" x="16" y="392">Ask a question</text>
+  <rect class="card" x="16.5" y="404.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="424" r="12"/><text class="xt n" x="38" y="428" text-anchor="middle">6</text>
+  <text class="t" x="60" y="425">You ask</text><text class="s" x="60" y="443">POST /ask, mode = hybrid</text>
+  <rect class="card" x="16.5" y="460.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="480" r="12"/><text class="xt n" x="38" y="484" text-anchor="middle">7</text>
+  <text class="t" x="60" y="481">Ollama embeds the question</text><text class="s" x="60" y="499">search_query: prefix</text>
+  <rect class="card" x="16.5" y="516.5" width="407" height="50" rx="8"/><circle class="o" cx="38" cy="536" r="12"/><text class="ot n" x="38" y="540" text-anchor="middle">8</text>
+  <text class="t" x="60" y="537">One SQL query, two rankings</text><text class="s" x="60" y="555">vector rank + keyword rank, fused by RRF</text>
+  <rect class="card" x="16.5" y="572.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="592" r="12"/><text class="xt n" x="38" y="596" text-anchor="middle">9</text>
+  <text class="t" x="60" y="593">Supabase returns the top 5 chunks</text><text class="s" x="60" y="611">filename and page come from here</text>
+  <rect class="card" x="16.5" y="628.5" width="407" height="50" rx="8"/><circle class="o" cx="38" cy="648" r="12"/><text class="ot n" x="38" y="652" text-anchor="middle">10</text>
+  <text class="t" x="60" y="649">Build the prompt</text><text class="s" x="60" y="667">escaped sources S1 to S5 + JSON schema</text>
+  <rect class="card" x="16.5" y="684.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="704" r="12"/><text class="xt n" x="38" y="708" text-anchor="middle">11</text>
+  <text class="t" x="60" y="705">qwen3.5:4b answers in JSON</text><text class="s" x="60" y="723">with [S1] markers and quotes</text>
+  <rect class="card" x="16.5" y="740.5" width="407" height="50" rx="8"/><circle class="o" cx="38" cy="760" r="12"/><text class="ot n" x="38" y="764" text-anchor="middle">12</text>
+  <text class="t" x="60" y="761">Verify the answer</text><text class="s" x="60" y="779">drop unknown IDs, check quotes, or refuse</text>
+  <rect class="card" x="16.5" y="796.5" width="407" height="50" rx="8"/><circle class="o" cx="38" cy="816" r="12"/><text class="ot n" x="38" y="820" text-anchor="middle">13</text>
+  <text class="t" x="60" y="817">Return the answer with citations</text><text class="s" x="60" y="835">AskResponse JSON</text>
+
+  <text class="h" x="16" y="884">Check the source</text>
+  <rect class="card" x="16.5" y="896.5" width="407" height="50" rx="8"/><circle class="x" cx="38" cy="916" r="12"/><text class="xt n" x="38" y="920" text-anchor="middle">14</text>
+  <text class="t" x="60" y="917">You click a claim, the PDF opens at that page</text><text class="s" x="60" y="935">GET /documents/{id}/file + pdfjs</text>
+</svg>

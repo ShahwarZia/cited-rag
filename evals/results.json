@@ -1,0 +1,2245 @@
+{
+  "top_k": 5,
+  "rrf_k": 60,
+  "embed_model": "nomic-embed-text",
+  "chat_model": "qwen3.5:4b",
+  "retrieval": [
+    {
+      "mode": "vector",
+      "answerable_count": 15,
+      "recall_at_k": 0.7333333333333333,
+      "mrr_at_k": 0.6055555555555556,
+      "lexical_recall_at_k": 1.0,
+      "semantic_recall_at_k": 0.5,
+      "median_latency_ms": 150.69474402116612
+    },
+    {
+      "mode": "keyword",
+      "answerable_count": 15,
+      "recall_at_k": 0.7333333333333333,
+      "mrr_at_k": 0.53,
+      "lexical_recall_at_k": 1.0,
+      "semantic_recall_at_k": 0.5,
+      "median_latency_ms": 88.58492647414096
+    },
+    {
+      "mode": "hybrid",
+      "answerable_count": 15,
+      "recall_at_k": 0.8,
+      "mrr_at_k": 0.5633333333333332,
+      "lexical_recall_at_k": 1.0,
+      "semantic_recall_at_k": 0.625,
+      "median_latency_ms": 148.2924435113091
+    }
+  ],
+  "qa": [
+    {
+      "mode": "vector",
+      "answerable_count": 15,
+      "unanswerable_count": 3,
+      "failed_count": 0,
+      "grounded_rate": 0.5333333333333333,
+      "citation_page_accuracy": 0.5333333333333333,
+      "citation_precision": 1.0,
+      "quote_verification_rate": 0.2,
+      "refusal_accuracy": 1.0,
+      "total_dropped_citations": 0,
+      "median_latency_s": 46.75137345553958
+    },
+    {
+      "mode": "hybrid",
+      "answerable_count": 15,
+      "unanswerable_count": 3,
+      "failed_count": 0,
+      "grounded_rate": 0.4,
+      "citation_page_accuracy": 0.4,
+      "citation_precision": 1.0,
+      "quote_verification_rate": 0.3333333333333333,
+      "refusal_accuracy": 1.0,
+      "total_dropped_citations": 0,
+      "median_latency_s": 39.434665150009096
+    }
+  ],
+  "retrieval_cases": [
+    {
+      "question_id": "dpr-bm25-parameters",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 285.10456095682457,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          1
+        ],
+        [
+          "alce_2023.pdf",
+          14
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-throughput",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 220.87485098745674,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          5
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-squad-weakness",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 144.81422898825258,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          12
+        ],
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "dpr_2020.pdf",
+          9
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          6
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-few-examples",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 153.9793949923478,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          6
+        ],
+        [
+          "dpr_2020.pdf",
+          6
+        ],
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-worst-similarity",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 140.86315996246412,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "dpr_2020.pdf",
+          3
+        ],
+        [
+          "dpr_2020.pdf",
+          9
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-kappa",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 174.97086501680315,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          4
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-sampling",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 145.33108298201114,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          5
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-short-chunks",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 149.99646303476766,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          3
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          10
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-best-case-passages",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 151.39302500756457,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          4
+        ],
+        [
+          "alce_2023.pdf",
+          3
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ],
+        [
+          "alce_2023.pdf",
+          4
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-eli5-support",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 157.02524897642434,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          3
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-longchat-accuracy",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 164.26243900787085,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "alce_2023.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-key-value-pairs",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "latency_ms": 153.7888019811362,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-uuid-bits",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 141.18108397815377,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          8
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          8
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-human-memory",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 140.55794902378693,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          9
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          11
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          11
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-more-documents",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 143.72844598256052,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          16
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          17
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ]
+      ]
+    },
+    {
+      "question_id": "none-colbertv2-beir",
+      "query_type": "unanswerable",
+      "mode": "vector",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 135.9019589726813,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ],
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          8
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ]
+      ]
+    },
+    {
+      "question_id": "none-ragas-faithfulness",
+      "query_type": "unanswerable",
+      "mode": "vector",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 142.10013899719343,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ]
+      ]
+    },
+    {
+      "question_id": "none-gpt4-turbo-haystack",
+      "query_type": "unanswerable",
+      "mode": "vector",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 159.15754495654255,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "alce_2023.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-bm25-parameters",
+      "query_type": "lexical",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 135.77829499263316,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          3
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-throughput",
+      "query_type": "lexical",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 93.1679800269194,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "dpr_2020.pdf",
+          1
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-squad-weakness",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 90.49860102823004,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          1
+        ],
+        [
+          "dpr_2020.pdf",
+          1
+        ],
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          9
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-few-examples",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.2,
+      "latency_ms": 81.68495004065335,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          16
+        ],
+        [
+          "dpr_2020.pdf",
+          10
+        ],
+        [
+          "dpr_2020.pdf",
+          3
+        ],
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "dpr_2020.pdf",
+          5
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-worst-similarity",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 88.92358897719532,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          3
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "alce_2023.pdf",
+          6
+        ],
+        [
+          "alce_2023.pdf",
+          6
+        ],
+        [
+          "dpr_2020.pdf",
+          1
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-kappa",
+      "query_type": "lexical",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 86.60913200583309,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          4
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-sampling",
+      "query_type": "lexical",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 85.30643704580143,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-short-chunks",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 88.93312199506909,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          3
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          6
+        ],
+        [
+          "alce_2023.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-best-case-passages",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 85.77426802366972,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ],
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          5
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-eli5-support",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 89.31026101345196,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          10
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-longchat-accuracy",
+      "query_type": "lexical",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 88.24626397108659,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          3
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-key-value-pairs",
+      "query_type": "lexical",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 86.93193295039237,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-uuid-bits",
+      "query_type": "lexical",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 85.45621100347489,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-human-memory",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 88.95034098532051,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          16
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          9
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-more-documents",
+      "query_type": "semantic",
+      "mode": "keyword",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 91.3536959560588,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          17
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          4
+        ],
+        [
+          "dpr_2020.pdf",
+          6
+        ]
+      ]
+    },
+    {
+      "question_id": "none-colbertv2-beir",
+      "query_type": "unanswerable",
+      "mode": "keyword",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 86.65949897840619,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          24
+        ],
+        [
+          "alce_2023.pdf",
+          19
+        ],
+        [
+          "alce_2023.pdf",
+          18
+        ],
+        [
+          "alce_2023.pdf",
+          20
+        ],
+        [
+          "alce_2023.pdf",
+          20
+        ]
+      ]
+    },
+    {
+      "question_id": "none-ragas-faithfulness",
+      "query_type": "unanswerable",
+      "mode": "keyword",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 85.58935299515724,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          9
+        ]
+      ]
+    },
+    {
+      "question_id": "none-gpt4-turbo-haystack",
+      "query_type": "unanswerable",
+      "mode": "keyword",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 89.03282700339332,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "alce_2023.pdf",
+          7
+        ],
+        [
+          "alce_2023.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          1
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-bm25-parameters",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 145.83673898596317,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ],
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-throughput",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 174.9421280110255,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ],
+        [
+          "dpr_2020.pdf",
+          7
+        ],
+        [
+          "dpr_2020.pdf",
+          2
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-squad-weakness",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 135.00810001278296,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "dpr_2020.pdf",
+          9
+        ],
+        [
+          "dpr_2020.pdf",
+          1
+        ],
+        [
+          "dpr_2020.pdf",
+          9
+        ],
+        [
+          "dpr_2020.pdf",
+          1
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-few-examples",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 140.3805420268327,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          5
+        ],
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "dpr_2020.pdf",
+          4
+        ],
+        [
+          "dpr_2020.pdf",
+          12
+        ]
+      ]
+    },
+    {
+      "question_id": "dpr-worst-similarity",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 145.39957098895684,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          3
+        ],
+        [
+          "dpr_2020.pdf",
+          9
+        ],
+        [
+          "dpr_2020.pdf",
+          3
+        ],
+        [
+          "dpr_2020.pdf",
+          9
+        ],
+        [
+          "dpr_2020.pdf",
+          3
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-kappa",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 150.7219760096632,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          9
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "alce_2023.pdf",
+          9
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-sampling",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "latency_ms": 219.92215799400583,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "alce_2023.pdf",
+          17
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-short-chunks",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 163.15910703269765,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          3
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          7
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-best-case-passages",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": false,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 195.69409696850926,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          1
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ]
+      ]
+    },
+    {
+      "question_id": "alce-eli5-support",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.2,
+      "latency_ms": 191.81322096846998,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ],
+        [
+          "alce_2023.pdf",
+          1
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-longchat-accuracy",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 158.04496803320944,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          9
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-key-value-pairs",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "latency_ms": 148.48225697642192,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-uuid-bits",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 147.5381039781496,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-human-memory",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.25,
+      "latency_ms": 148.10263004619628,
+      "top_hits": [
+        [
+          "lost_in_the_middle_2024.pdf",
+          9
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          11
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          11
+        ]
+      ]
+    },
+    {
+      "question_id": "litm-more-documents",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "latency_ms": 145.56206500856206,
+      "top_hits": [
+        [
+          "dpr_2020.pdf",
+          8
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          2
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ],
+        [
+          "dpr_2020.pdf",
+          6
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ]
+      ]
+    },
+    {
+      "question_id": "none-colbertv2-beir",
+      "query_type": "unanswerable",
+      "mode": "hybrid",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 144.05983104370534,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          24
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "alce_2023.pdf",
+          19
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          10
+        ]
+      ]
+    },
+    {
+      "question_id": "none-ragas-faithfulness",
+      "query_type": "unanswerable",
+      "mode": "hybrid",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 141.88995497534052,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          14
+        ],
+        [
+          "alce_2023.pdf",
+          8
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ],
+        [
+          "alce_2023.pdf",
+          16
+        ],
+        [
+          "alce_2023.pdf",
+          15
+        ]
+      ]
+    },
+    {
+      "question_id": "none-gpt4-turbo-haystack",
+      "query_type": "unanswerable",
+      "mode": "hybrid",
+      "answerable": false,
+      "hit": null,
+      "reciprocal_rank": null,
+      "latency_ms": 158.68486498948187,
+      "top_hits": [
+        [
+          "alce_2023.pdf",
+          6
+        ],
+        [
+          "alce_2023.pdf",
+          7
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          6
+        ],
+        [
+          "lost_in_the_middle_2024.pdf",
+          5
+        ]
+      ]
+    }
+  ],
+  "qa_cases": [
+    {
+      "question_id": "dpr-bm25-parameters",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 65.07952645001933,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-throughput",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 63.0259027449647,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-squad-weakness",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 37.23575397499371,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-few-examples",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 48.568099472962786,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-worst-similarity",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 37.46854256297229,
+      "failed": false
+    },
+    {
+      "question_id": "alce-kappa",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 46.851247085025534,
+      "failed": false
+    },
+    {
+      "question_id": "alce-sampling",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 46.65149982605362,
+      "failed": false
+    },
+    {
+      "question_id": "alce-short-chunks",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 53.59673923201626,
+      "failed": false
+    },
+    {
+      "question_id": "alce-best-case-passages",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 37.822076721000485,
+      "failed": false
+    },
+    {
+      "question_id": "alce-eli5-support",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 38.57644776196685,
+      "failed": false
+    },
+    {
+      "question_id": "litm-longchat-accuracy",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 2,
+      "verified_quote_count": 1,
+      "expected_page_citations": 2,
+      "dropped_citations": 0,
+      "latency_s": 67.79498455004068,
+      "failed": false
+    },
+    {
+      "question_id": "litm-key-value-pairs",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 36.687548084009904,
+      "failed": false
+    },
+    {
+      "question_id": "litm-uuid-bits",
+      "query_type": "lexical",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 2,
+      "verified_quote_count": 1,
+      "expected_page_citations": 2,
+      "dropped_citations": 0,
+      "latency_s": 35.817578029003926,
+      "failed": false
+    },
+    {
+      "question_id": "litm-human-memory",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 47.17968917201506,
+      "failed": false
+    },
+    {
+      "question_id": "litm-more-documents",
+      "query_type": "semantic",
+      "mode": "vector",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 36.77916912100045,
+      "failed": false
+    },
+    {
+      "question_id": "none-colbertv2-beir",
+      "query_type": "unanswerable",
+      "mode": "vector",
+      "answerable": false,
+      "grounded": false,
+      "page_hit": null,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 38.00899255898548,
+      "failed": false
+    },
+    {
+      "question_id": "none-ragas-faithfulness",
+      "query_type": "unanswerable",
+      "mode": "vector",
+      "answerable": false,
+      "grounded": false,
+      "page_hit": null,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 51.724138068035245,
+      "failed": false
+    },
+    {
+      "question_id": "none-gpt4-turbo-haystack",
+      "query_type": "unanswerable",
+      "mode": "vector",
+      "answerable": false,
+      "grounded": false,
+      "page_hit": null,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 47.406349764962215,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-bm25-parameters",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 37.897716745967045,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-throughput",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 55.30412972799968,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-squad-weakness",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 39.40138227696298,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-few-examples",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 44.18073292000918,
+      "failed": false
+    },
+    {
+      "question_id": "dpr-worst-similarity",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 41.32270888000494,
+      "failed": false
+    },
+    {
+      "question_id": "alce-kappa",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 46.13151956896763,
+      "failed": false
+    },
+    {
+      "question_id": "alce-sampling",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 26.102638991957065,
+      "failed": false
+    },
+    {
+      "question_id": "alce-short-chunks",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 39.467948023055214,
+      "failed": false
+    },
+    {
+      "question_id": "alce-best-case-passages",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 38.34565252898028,
+      "failed": false
+    },
+    {
+      "question_id": "alce-eli5-support",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 1,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 44.56797957798699,
+      "failed": false
+    },
+    {
+      "question_id": "litm-longchat-accuracy",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 40.2199486370082,
+      "failed": false
+    },
+    {
+      "question_id": "litm-key-value-pairs",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 35.63206034403993,
+      "failed": false
+    },
+    {
+      "question_id": "litm-uuid-bits",
+      "query_type": "lexical",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 1,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 32.27302420698106,
+      "failed": false
+    },
+    {
+      "question_id": "litm-human-memory",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": true,
+      "page_hit": true,
+      "cited_count": 1,
+      "verified_quote_count": 0,
+      "expected_page_citations": 1,
+      "dropped_citations": 0,
+      "latency_s": 34.22799157502595,
+      "failed": false
+    },
+    {
+      "question_id": "litm-more-documents",
+      "query_type": "semantic",
+      "mode": "hybrid",
+      "answerable": true,
+      "grounded": false,
+      "page_hit": false,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 34.605645780975465,
+      "failed": false
+    },
+    {
+      "question_id": "none-colbertv2-beir",
+      "query_type": "unanswerable",
+      "mode": "hybrid",
+      "answerable": false,
+      "grounded": false,
+      "page_hit": null,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 56.587966885010246,
+      "failed": false
+    },
+    {
+      "question_id": "none-ragas-faithfulness",
+      "query_type": "unanswerable",
+      "mode": "hybrid",
+      "answerable": false,
+      "grounded": false,
+      "page_hit": null,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 38.983375891984906,
+      "failed": false
+    },
+    {
+      "question_id": "none-gpt4-turbo-haystack",
+      "query_type": "unanswerable",
+      "mode": "hybrid",
+      "answerable": false,
+      "grounded": false,
+      "page_hit": null,
+      "cited_count": 0,
+      "verified_quote_count": 0,
+      "expected_page_citations": 0,
+      "dropped_citations": 0,
+      "latency_s": 40.568331271992065,
+      "failed": false
+    }
+  ]
+}
