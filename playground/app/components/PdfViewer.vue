@@ -1,36 +1,24 @@
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="flex flex-wrap items-center gap-1 border-b border-default px-3 py-2">
-      <UButton
-        icon="i-lucide-chevron-left"
-        color="neutral"
-        variant="ghost"
-        aria-label="Previous page"
-        :disabled="!canGoPrevious"
-        @click="goToPage(page - 1)"
-      />
-      <UInput
-        v-model.number="pageDraft"
-        type="number"
-        size="sm"
-        class="w-16"
-        aria-label="Page number"
-        :min="1"
-        :max="pageCount || 1"
-        :disabled="status !== 'ready'"
-        @keydown.enter="goToPage(pageDraft)"
-        @blur="goToPage(pageDraft)"
-      />
-      <span class="text-sm text-muted">/ {{ pageCount || "–" }}</span>
-      <UButton
-        icon="i-lucide-chevron-right"
-        color="neutral"
-        variant="ghost"
-        aria-label="Next page"
-        :disabled="!canGoNext"
-        @click="goToPage(page + 1)"
-      />
-      <div class="ms-auto flex items-center gap-1">
+    <!-- Equal side columns keep the page box centred; a fixed third could not fit the zoom group. -->
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-default px-3 py-2">
+      <div />
+      <div class="flex items-center gap-1">
+        <UInput
+          v-model.number="pageDraft"
+          type="number"
+          size="sm"
+          class="w-16"
+          aria-label="Page number"
+          :min="1"
+          :max="pageCount || 1"
+          :disabled="status !== 'ready'"
+          @keydown.enter="goToPage(pageDraft)"
+          @blur="goToPage(pageDraft)"
+        />
+        <span class="text-sm text-muted">/ {{ pageCount || "–" }}</span>
+      </div>
+      <div class="flex items-center justify-self-end gap-1">
         <UButton
           icon="i-lucide-zoom-out"
           color="neutral"
@@ -59,9 +47,32 @@
       </div>
     </div>
 
-    <div class="relative min-h-0 flex-1 overflow-auto bg-elevated/50 p-4">
-      <!-- v-show, not v-if: the canvas must exist before the first render. -->
-      <canvas v-show="status === 'ready'" ref="canvas" class="mx-auto block shadow-md" />
+    <!-- Only the inner box scrolls, so the page arrows stay put over the canvas. -->
+    <div class="relative min-h-0 flex-1">
+      <div class="h-full overflow-auto bg-elevated/50 p-4">
+        <!-- v-show, not v-if: the canvas must exist before the first render. -->
+        <canvas v-show="status === 'ready'" ref="canvas" class="mx-auto block shadow-md" />
+      </div>
+      <template v-if="status === 'ready'">
+        <button
+          type="button"
+          :class="['left-3', ARROW_BUTTON_CLASS]"
+          aria-label="Previous page"
+          :disabled="!canGoPrevious"
+          @click="goToPage(page - 1)"
+        >
+          <UIcon name="i-lucide-chevron-left" class="size-6" />
+        </button>
+        <button
+          type="button"
+          :class="['right-3', ARROW_BUTTON_CLASS]"
+          aria-label="Next page"
+          :disabled="!canGoNext"
+          @click="goToPage(page + 1)"
+        >
+          <UIcon name="i-lucide-chevron-right" class="size-6" />
+        </button>
+      </template>
       <div
         v-if="status !== 'ready'"
         class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted"
@@ -88,6 +99,13 @@ const WORKER_SRC = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.ur
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
 const ZOOM_STEP = 0.25;
+/** The on-canvas page arrows: native buttons, so this dark translucent look needs no overrides. */
+const ARROW_BUTTON_CLASS = [
+  "absolute top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full",
+  "bg-black/45 text-white shadow-md backdrop-blur-sm transition-colors hover:bg-black/70",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+  "disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-black/45",
+].join(" ");
 const STATUS_ICONS: Record<Exclude<ViewerStatus, "ready">, string> = {
   empty: "i-lucide-file-text",
   loading: "i-lucide-loader-circle",

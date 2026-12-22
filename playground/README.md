@@ -2,15 +2,17 @@
 
 A small Nuxt 4 app that is both a demo and a **reference client** for the cited-rag FastAPI
 backend. Use it to see how any UI connects to the API: upload and view PDFs, ask questions, and
-jump from a `[filename, p. X]` citation to the page it cites.
+click a cited claim in the answer to jump to the page it cites.
 
 The integration layer is framework-free. To connect your own UI (React, Svelte, plain TS…), copy
-these two files:
+these files:
 
 - [`app/types/api.ts`](app/types/api.ts): request and response types that mirror the backend's
   Pydantic models.
 - [`app/utils/apiClient.ts`](app/utils/apiClient.ts): a `fetch` client with one method per
   endpoint and typed errors.
+- [`app/utils/citations.ts`](app/utils/citations.ts) (optional): citation labels and
+  `parseAnswerSegments`, which turns the answer's inline markers into clickable claims.
 
 Everything else (`composables/`, `components/`, `pages/`) is this demo's UI.
 
@@ -73,6 +75,11 @@ const pdfUrl = api.documentFileUrl(document.id);
 - **Citations:** `document_id`, `filename` and `page_number` come from the retrieved chunk, never
   from the model. `quote_verified: false` means the quote was not found verbatim in that chunk.
   `dropped_citations` counts citations removed because they matched no retrieved source.
+- **Inline citations:** a grounded `answer` marks each claim with its sources, as in
+  `The fee is waived [S1].` or `[S1][S2]`. Every marker matches a `source_id` in `citations`;
+  the backend removes markers that match none. `parseAnswerSegments` splits the answer into plain
+  and cited spans. Small models sometimes leave the markers out, so also show the `unreferenced`
+  citations it returns.
 - **Scoping:** set `document_ids` in `AskRequest` to search only those documents. `mode` is
   `hybrid` (default), `vector` or `keyword`.
 - **Duplicates:** uploading identical bytes returns the existing document instead of a new one.

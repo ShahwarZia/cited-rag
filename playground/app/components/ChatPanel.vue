@@ -57,7 +57,7 @@
     <div v-show="!minimized" ref="scroller" class="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
       <p v-if="history.length === 0" class="text-sm text-muted">
         Ask a question about your documents. Answers cite the pages they come from; click a
-        citation to open that page.
+        cited sentence to open its page.
       </p>
 
       <article v-for="turn in history" :key="turn.id" class="space-y-2">
@@ -79,37 +79,13 @@
             color="warning"
             variant="subtle"
           />
-          <p v-else class="whitespace-pre-wrap text-sm">{{ turn.response.answer }}</p>
+          <CitedAnswer v-else :response="turn.response" @jump="emit('jump', $event)" />
 
           <p v-if="turn.response.dropped_citations > 0" class="text-xs text-muted">
             {{ turn.response.dropped_citations }}
             {{ turn.response.dropped_citations === 1 ? "citation was" : "citations were" }}
             dropped because they could not be matched to a retrieved source.
           </p>
-
-          <ul v-if="turn.response.citations.length > 0" class="space-y-2">
-            <li v-for="(citation, index) in turn.response.citations" :key="index" class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <UButton
-                  :label="`[${formatCitationLabel(citation)}]`"
-                  :disabled="resolveCitationTarget(citation) === null"
-                  size="xs"
-                  variant="soft"
-                  @click="emit('jump', citation)"
-                />
-                <UBadge
-                  v-if="!citation.quote_verified"
-                  label="quote unverified"
-                  size="sm"
-                  color="neutral"
-                  variant="outline"
-                />
-              </div>
-              <blockquote class="line-clamp-3 border-s-2 border-default ps-2 text-xs text-muted">
-                “{{ citation.quote }}”
-              </blockquote>
-            </li>
-          </ul>
 
           <p class="text-xs text-dimmed">
             {{ turn.response.mode }} · {{ turn.response.retrieved_count }} retrieved
@@ -137,7 +113,6 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 
 import type { QaTurn } from "../composables/useCitedRag";
 import type { SearchMode, VerifiedCitation } from "../types/api";
-import { formatCitationLabel, resolveCitationTarget } from "../utils/citations";
 
 const SEARCH_MODE_ITEMS: { label: string; value: SearchMode }[] = [
   { label: "Hybrid", value: "hybrid" },
