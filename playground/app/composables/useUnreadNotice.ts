@@ -9,12 +9,12 @@ export type UnreadState = "none" | "answer" | "error";
 export const GLOW_DURATION_MS = 6_000;
 
 /**
- * Flags a response that arrives while the floating chat is collapsed, until it is opened.
- * The newest turn in `history` tells an answer from a failure.
+ * Flags a response that arrives while the chat is minimized, docked or floating, until it is
+ * expanded. The newest turn in `history` tells an answer from a failure.
  */
 export function useUnreadNotice(
   asking: Readonly<Ref<boolean>>,
-  collapsed: Readonly<Ref<boolean>>,
+  minimized: Readonly<Ref<boolean>>,
   history: Readonly<Ref<readonly QaTurn[]>>,
 ) {
   const unreadState = ref<UnreadState>("none");
@@ -24,13 +24,13 @@ export function useUnreadNotice(
   let glowTimer: ReturnType<typeof setTimeout> | undefined;
 
   watch(asking, (isAsking, wasAsking) => {
-    if (wasAsking && !isAsking && collapsed.value) {
+    if (wasAsking && !isAsking && minimized.value) {
       const latest = history.value.at(-1);
       notify(latest !== undefined && latest.error !== null ? "error" : "answer");
     }
   });
-  watch(collapsed, (isCollapsed) => {
-    if (!isCollapsed) {
+  watch(minimized, (isMinimized) => {
+    if (!isMinimized) {
       clear();
     }
   });

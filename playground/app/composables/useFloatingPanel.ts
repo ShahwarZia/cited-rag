@@ -1,4 +1,4 @@
-import { nextTick, onScopeDispose, ref, type Ref } from "vue";
+import { onScopeDispose, ref, watch, type Ref } from "vue";
 
 import {
   type Point,
@@ -9,11 +9,12 @@ import {
 
 export type PanelMode = "docked" | "floating";
 
-/** Size used to place the panel when undocking, before its floating size can be measured. */
+/** Sizes used to place the panel when undocking, before its floating size can be measured. */
 const FLOATING_SIZE_ESTIMATE: Size = { width: 380, height: 520 };
+const MINIMIZED_SIZE_ESTIMATE: Size = { width: 380, height: 50 };
 
 /**
- * Dock/undock, minimize (floating only) and drag state for a panel that floats in fixed position.
+ * Dock/undock, minimize and drag state for a panel that floats in fixed position.
  * `panel` is the floating element, measured to keep it inside the viewport.
  */
 export function useFloatingPanel(panel: Readonly<Ref<HTMLElement | null>>) {
@@ -22,35 +23,44 @@ export function useFloatingPanel(panel: Readonly<Ref<HTMLElement | null>>) {
   /** Top-left corner while floating, in viewport pixels. */
   const position = ref<Point>({ x: 0, y: 0 });
   const dragging = ref(false);
+  /** Where the panel was last placed; `position` leaves this point only to stay on screen. */
+  let anchor: Point = { x: 0, y: 0 };
   /** Pointer position relative to the panel's corner, fixed when a drag starts. */
   let dragOffset: Point | null = null;
 
-  // Listens for as long as the caller's scope lives: a component until it unmounts, or a test.
+  // A floating panel can end up off screen when the window shrinks, but also when the panel
+  // itself grows: by expanding, or by typing more lines into the quick-ask bar.
+  const sizeObserver = new ResizeObserver(clampToViewport);
   window.addEventListener("resize", clampToViewport);
-  onScopeDispose(() => window.removeEventListener("resize", clampToViewport));
+  watch(panel, observeSize, { immediate: true });
+  // Runs when the caller's scope ends: a component unmounts, or a test stops it.
+  onScopeDispose(() => {
+    window.removeEventListener("resize", clampToViewport);
+    sizeObserver.disconnect();
+  });
 
-  async function toggleMode(): Promise<void> {
+  function observeSize(element: HTMLElement | null): void {
+    sizeObserver.disconnect();
+    if (element !== null) {
+      sizeObserver.observe(element);
+    }
+  }
+
+  function toggleMode(): void {
     if (mode.value === "docked") {
       mode.value = "floating";
-      position.value = defaultFloatingPosition(FLOATING_SIZE_ESTIMATE, viewportSize());
-      // Correct the estimate once the panel is rendered at its floating size.
-      await nextTick();
-      clampToViewport();
+      // The size observer clamps this again once the panel is rendered at its floating size.
+      const estimate = minimized.value ? MINIMIZED_SIZE_ESTIMATE : FLOATING_SIZE_ESTIMATE;
+      placeAt(defaultFloatingPosition(estimate, viewportSize()));
     } else {
       mode.value = "docked";
-      // Docked has no collapsed state: the panel is always a full pane.
+      // Docking always opens the full panel, even from the quick-ask bar.
       minimized.value = false;
     }
   }
 
-  async function toggleMinimized(): Promise<void> {
-    if (mode.value === "docked") {
-      return;
-    }
+  function toggleMinimized(): void {
     minimized.value = !minimized.value;
-    // Expanding near the bottom edge would push the panel off screen.
-    await nextTick();
-    clampToViewport();
   }
 
   function onPointerDown(event: PointerEvent): void {
@@ -69,10 +79,12 @@ export function useFloatingPanel(panel: Readonly<Ref<HTMLElement | null>>) {
     if (dragOffset === null) {
       return;
     }
-    position.value = clampPanelPosition(
-      { x: event.clientX - dragOffset.x, y: event.clientY - dragOffset.y },
-      panelSize(),
-      viewportSize(),
+    placeAt(
+      clampPanelPosition(
+        { x: event.clientX - dragOffset.x, y: event.clientY - dragOffset.y },
+        panelSize(),
+        viewportSize(),
+      ),
     );
   }
 
@@ -88,9 +100,15 @@ export function useFloatingPanel(panel: Readonly<Ref<HTMLElement | null>>) {
     }
   }
 
+  function placeAt(point: Point): void {
+    anchor = point;
+    position.value = point;
+  }
+
+  /** Clamps from `anchor`, so the panel returns to its place once it fits there again. */
   function clampToViewport(): void {
     if (mode.value === "floating") {
-      position.value = clampPanelPosition(position.value, panelSize(), viewportSize());
+      position.value = clampPanelPosition(anchor, panelSize(), viewportSize());
     }
   }
 

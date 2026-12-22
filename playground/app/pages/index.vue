@@ -14,14 +14,15 @@
     />
 
     <main class="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <section class="min-h-0 flex-1">
+      <section class="min-h-0 min-w-0 flex-1">
         <ClientOnly>
           <PdfViewer v-model:page="activePage" :file-url="activeFileUrl" />
         </ClientOnly>
       </section>
 
-      <!-- One element in both modes, so the chat keeps its state when it is docked or undocked. -->
-      <div ref="chatPanel" :class="chatPanelClass" :style="chatPanelStyle">
+      <!-- One element in both modes, so the chat keeps its state when it is docked or undocked.
+           It owns the background, because one inside the chat would cover the inset unread ring. -->
+      <div ref="chatPanel" class="bg-default" :class="chatPanelClass" :style="chatPanelStyle">
         <ChatPanel
           v-model:search-mode="searchMode"
           v-model:scope-to-active-doc="scopeToActiveDoc"
@@ -103,11 +104,12 @@ const {
   onPointerMove,
   onPointerUp,
 } = useFloatingPanel(chatPanel);
-/** The floating panel shrunk to its quick-ask bar; needed before the notice that watches it. */
-const collapsed = computed(() => mode.value === "floating" && minimized.value);
-const { unreadState, glowActive } = useUnreadNotice(asking, collapsed, history);
+const { unreadState, glowActive } = useUnreadNotice(asking, minimized, history);
 
-/** Docked: a right-hand pane on desktop, stacked under the viewer on narrow screens. */
+/**
+ * Docked: a right-hand pane on desktop, stacked under the viewer on narrow screens. Minimized,
+ * it shrinks to a narrow rail or to the height of its input, and the viewer takes the space.
+ */
 const chatPanelClass = computed(() => {
   if (mode.value === "floating") {
     return [
@@ -116,6 +118,17 @@ const chatPanelClass = computed(() => {
       minimized.value ? "" : "h-[520px] max-h-[calc(100dvh-2rem)]",
       UNREAD_RING[unreadState.value],
       glowActive.value ? UNREAD_GLOW[unreadState.value] : "shadow-xl",
+    ];
+  }
+  if (minimized.value) {
+    return [
+      "flex h-auto w-full shrink-0 flex-col border-t border-default",
+      "lg:h-full lg:w-12 lg:border-s lg:border-t-0",
+      // Raised, so the glow shows over the viewer. The ring is inset because this panel touches
+      // the window edges, which would cut off an outer one.
+      "relative z-10 ring-inset transition-shadow duration-500",
+      UNREAD_RING[unreadState.value],
+      glowActive.value ? UNREAD_GLOW[unreadState.value] : "",
     ];
   }
   return [
