@@ -1,0 +1,158 @@
+[
+  {
+    "id": "dpr-bm25-parameters",
+    "question": "What values do the BM25 parameters b and k1 have in the Lucene implementation?",
+    "query_type": "lexical",
+    "answerable": true,
+    "expected_filename": "dpr_2020.pdf",
+    "expected_pages": [5],
+    "notes": "b = 0.4 and k1 = 0.9 (footnote 9)."
+  },
+  {
+    "id": "dpr-throughput",
+    "question": "How many questions per second does DPR process with the FAISS in-memory index, and how many does BM25/Lucene process per CPU thread?",
+    "query_type": "lexical",
+    "answerable": true,
+    "expected_filename": "dpr_2020.pdf",
+    "expected_pages": [7],
+    "notes": "995.0 for DPR and 23.7 for BM25/Lucene."
+  },
+  {
+    "id": "dpr-squad-weakness",
+    "question": "Why does the dense retriever lose to keyword matching on SQuAD?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "dpr_2020.pdf",
+    "expected_pages": [5],
+    "notes": "Its questions were written after seeing the passage, so they share many words with it, and the data comes from only 500+ Wikipedia articles."
+  },
+  {
+    "id": "dpr-few-examples",
+    "question": "How little training data is enough for the learned retriever to beat the keyword baseline?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "dpr_2020.pdf",
+    "expected_pages": [5, 6],
+    "notes": "1,000 examples (caption of Figure 1 and the text on sample efficiency)."
+  },
+  {
+    "id": "dpr-worst-similarity",
+    "question": "Which way of scoring closeness between question and passage vectors did worse than the others?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "dpr_2020.pdf",
+    "expected_pages": [6],
+    "notes": "Cosine. Dot product and L2 distance performed comparably, and both were better."
+  },
+  {
+    "id": "alce-kappa",
+    "question": "What are the Cohen's kappa coefficients between human and ALCE judgments for citation recall and citation precision?",
+    "query_type": "lexical",
+    "answerable": true,
+    "expected_filename": "alce_2023.pdf",
+    "expected_pages": [9],
+    "notes": "0.698 for citation recall and 0.525 for citation precision."
+  },
+  {
+    "id": "alce-sampling",
+    "question": "Which temperature and top_p values does ALCE use for decoding?",
+    "query_type": "lexical",
+    "answerable": true,
+    "expected_filename": "alce_2023.pdf",
+    "expected_pages": [15],
+    "notes": "Temperature 0.5 for ChatGPT and GPT-4, and top_p = 0.95 for the open-source models."
+  },
+  {
+    "id": "alce-short-chunks",
+    "question": "Why does the citation benchmark have models cite short pieces of text instead of whole web pages?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "alce_2023.pdf",
+    "expected_pages": [3],
+    "notes": "100-word passages are easier for humans to verify, and more of them fit in the limited context."
+  },
+  {
+    "id": "alce-best-case-passages",
+    "question": "How does the citation benchmark put together a best-case set of five evidence passages, although its datasets label none?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "alce_2023.pdf",
+    "expected_pages": [16],
+    "notes": "It starts with the five of the top 100 retrieved passages that have the highest recall, then greedily swaps in others that raise the recall of the set."
+  },
+  {
+    "id": "alce-eli5-support",
+    "question": "On ELI5, how often do even the strongest models fail to fully back up their answers with sources?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "alce_2023.pdf",
+    "expected_pages": [1, 2],
+    "notes": "About 50% of the time (abstract and introduction)."
+  },
+  {
+    "id": "litm-longchat-accuracy",
+    "question": "What closed-book and oracle accuracy does LongChat-13B (16K) reach on multi-document question answering?",
+    "query_type": "lexical",
+    "answerable": true,
+    "expected_filename": "lost_in_the_middle_2024.pdf",
+    "expected_pages": [5],
+    "notes": "35.0% closed-book and 83.4% oracle (Table 1)."
+  },
+  {
+    "id": "litm-key-value-pairs",
+    "question": "How many key-value pairs do the input contexts of the key-value retrieval task contain?",
+    "query_type": "lexical",
+    "answerable": true,
+    "expected_filename": "lost_in_the_middle_2024.pdf",
+    "expected_pages": [7, 8],
+    "notes": "75, 140 and 300."
+  },
+  {
+    "id": "litm-uuid-bits",
+    "question": "How many bits do the UUIDs used as keys and values have?",
+    "query_type": "lexical",
+    "answerable": true,
+    "expected_filename": "lost_in_the_middle_2024.pdf",
+    "expected_pages": [6],
+    "notes": "128 bits (caption of Figure 6)."
+  },
+  {
+    "id": "litm-human-memory",
+    "question": "Which effect in human memory resembles the way models favor the start and end of their input?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "lost_in_the_middle_2024.pdf",
+    "expected_pages": [11],
+    "notes": "The serial-position effect: people best remember the first and last items of a list."
+  },
+  {
+    "id": "litm-more-documents",
+    "question": "How much accuracy do models gain when they are given more than 20 search results?",
+    "query_type": "semantic",
+    "answerable": true,
+    "expected_filename": "lost_in_the_middle_2024.pdf",
+    "expected_pages": [3, 10],
+    "notes": "Very little: about 1.5% for GPT-3.5-Turbo and 1% for Claude-1.3."
+  },
+  {
+    "id": "none-colbertv2-beir",
+    "question": "What nDCG@10 does ColBERTv2 reach on the BEIR benchmark?",
+    "query_type": "unanswerable",
+    "answerable": false,
+    "notes": "No paper mentions ColBERTv2, BEIR or nDCG. DPR only cites the original ColBERT."
+  },
+  {
+    "id": "none-ragas-faithfulness",
+    "question": "What faithfulness score does RAGAS give to ChatGPT's answers?",
+    "query_type": "unanswerable",
+    "answerable": false,
+    "notes": "No paper mentions RAGAS. ALCE scores ChatGPT with its own citation metrics."
+  },
+  {
+    "id": "none-gpt4-turbo-haystack",
+    "question": "How accurate is GPT-4 Turbo on the needle-in-a-haystack test with a 128K context window?",
+    "query_type": "unanswerable",
+    "answerable": false,
+    "notes": "No paper mentions GPT-4 Turbo or a 128K context. Lost in the Middle only names needle-in-a-haystack experiments as related work."
+  }
+]

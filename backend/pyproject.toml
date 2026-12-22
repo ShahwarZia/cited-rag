@@ -18,6 +18,7 @@ dependencies = [
 
 [project.scripts]
 cited-rag = "cited_rag.cli:main"
+cited-rag-eval = "cited_rag.evals.runner:main"
 
 [tool.fastapi]
 entrypoint = "cited_rag.api:app"

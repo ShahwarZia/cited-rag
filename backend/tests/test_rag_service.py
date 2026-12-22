@@ -167,6 +167,55 @@ async def test_get_document_file_without_file_store_returns_none() -> None:
     assert await service.get_document_file(ingested.document.id) is None
 
 
+async def test_retrieve_returns_results_without_asking_the_model() -> None:
+    results = [make_result("best"), make_result("second"), make_result("third")]
+    service, store, embedder, chat = _service(FakeStore(results))
+    doc_id = uuid4()
+    retrieved = await service.retrieve(
+        "Capital of France?",
+        mode="vector",
+        top_k=2,
+        document_ids=[doc_id],
+        source_types=["pdf"],
+        rrf_k=10,
+    )
+    assert retrieved == results[:2]
+    assert embedder.queries == ["Capital of France?"]
+    assert store.searches == [
+        {
+            "query_text": "Capital of France?",
+            "query_embedding": [0.3, 0.2, 0.1],
+            "mode": "vector",
+            "top_k": 2,
+            "document_ids": [doc_id],
+            "source_types": ["pdf"],
+            "rrf_k": 10,
+        }
+    ]
+    assert chat.calls == []
+
+
+async def test_retrieve_keyword_mode_skips_query_embedding() -> None:
+    service, store, embedder, _ = _service(FakeStore([make_result("alpha beta")]))
+    await service.retrieve("alpha?", mode="keyword")
+    assert embedder.queries == []
+    assert store.searches[0]["query_embedding"] is None
+
+
+@pytest.mark.parametrize(
+    ("question", "top_k", "rrf_k", "match"),
+    [(" \n", 5, 60, "question"), ("q", 0, 60, "top_k"), ("q", 5, 0, "rrf_k")],
+)
+async def test_retrieve_validates_arguments(
+    question: str, top_k: int, rrf_k: int, match: str
+) -> None:
+    service, store, embedder, _ = _service()
+    with pytest.raises(ValueError, match=match):
+        await service.retrieve(question, top_k=top_k, rrf_k=rrf_k)
+    assert embedder.queries == []
+    assert store.searches == []
+
+
 async def test_ask_grounded_answer() -> None:
     chunk = make_result("Paris is the capital of France.", filename="geo.pdf", page_number=2)
     chat = FakeChatModel(answer_json(True, "Paris.", [("S1", "capital of France")]), model="qwen")
