@@ -296,7 +296,7 @@ async def test_keyword_search_does_not_need_embedding(
     results = await store.search(query_text="cats", mode="keyword", top_k=2)
     assert len(results) == 1
     sql, params = state.executed[0]
-    assert "websearch_to_tsquery" in sql
+    assert "plainto_tsquery('english', %(query_text)s)::text, ' & ', ' | ')::tsquery" in sql
     assert params == {"query_text": "cats", "top_k": 2}
 
 
@@ -316,6 +316,8 @@ async def test_hybrid_search_is_default_and_passes_filters(
     assert results[0].score == pytest.approx(0.0327868852)
     sql, params = state.executed[0]
     assert "FULL OUTER JOIN" in sql
+    assert "plainto_tsquery('english', %(query_text)s)::text, ' & ', ' | ')::tsquery" in sql
+    assert params["query_text"] == "cats"
     assert params["rrf_k"] == 10
     assert params["candidate_limit"] == 12
     assert params["document_ids"] == [doc_id]
