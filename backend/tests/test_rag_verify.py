@@ -10,6 +10,12 @@ CHUNK = make_result(
     "The  Quick brown\nfox jumps over the lazy dog.", filename="f.pdf", page_number=4
 )
 SOURCES = {"S1": CHUNK}
+# The marker tests cite S1 and S2 only: S3 is retrieved but uncited, S9 was never retrieved.
+THREE_SOURCES = {
+    "S1": CHUNK,
+    "S2": make_result("A lazy dog sleeps.", filename="g.pdf", page_number=2),
+    "S3": make_result("Cats purr.", filename="h.pdf", page_number=7),
+}
 
 
 def _raw(grounded: bool, answer: str, *citations: tuple[str, str]) -> RawAnswer:
@@ -127,3 +133,44 @@ def test_duplicate_citations_removed_preserving_order() -> None:
         model="m",
     )
     assert [c.quote for c in response.citations] == ["Lazy  dog", "fox"]
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        ("Fox [S1].", "Fox [S1]."),
+        ("Fox [S1, S2].", "Fox [S1][S2]."),
+        ("Fox [S1,S9] [S3].", "Fox [S1]."),
+        ("Fox [S2] [S1][S2].", "Fox [S2][S1]."),
+        ("Fox [S9].", "Fox."),
+        ("Fox [S9] .", "Fox."),
+        ("Fox [S3], dog.", "Fox, dog."),
+        ("Fox [S9] jumps.", "Fox jumps."),
+        ("[S9] Fox.", "Fox."),
+        ("One [S1].\n[S9] Two [S3]\nThree.", "One [S1].\nTwo\nThree."),
+        ("Edit the .gitignore  file [S1].", "Edit the .gitignore  file [S1]."),
+    ],
+)
+def test_inline_markers_are_kept_normalized_or_removed(answer: str, expected: str) -> None:
+    response = verify_answer(
+        _raw(True, answer, ("S1", "fox"), ("S2", "lazy dog")),
+        THREE_SOURCES,
+        mode="hybrid",
+        retrieved_count=3,
+        model="m",
+    )
+    assert response.grounded
+    assert response.answer == expected
+
+
+def test_answer_of_only_removed_markers_is_refused() -> None:
+    response = verify_answer(
+        _raw(True, " [S9] [S3] ", ("S1", "fox")),
+        THREE_SOURCES,
+        mode="hybrid",
+        retrieved_count=3,
+        model="m",
+    )
+    assert not response.grounded
+    assert response.answer == NOT_FOUND_ANSWER
+    assert response.citations == []

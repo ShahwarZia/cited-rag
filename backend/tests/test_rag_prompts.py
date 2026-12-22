@@ -64,6 +64,8 @@ def test_build_qa_messages() -> None:
     assert system.role == "system"
     assert "untrusted" in system.content
     assert NOT_FOUND_ANSWER in system.content
+    assert "[S1]" in system.content
+    assert "[S1][S2]" in system.content
     for key in ('"grounded"', '"answer"', '"citations"', '"source_id"', '"quote"'):
         assert key in system.content
     assert user.role == "user"
