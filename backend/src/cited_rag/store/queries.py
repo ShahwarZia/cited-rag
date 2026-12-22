@@ -16,6 +16,14 @@ _SELECT_COLUMNS = (
     "c.id AS chunk_id, c.document_id, d.filename, c.source_type, c.chunk_index, "
     "c.page_number, c.char_start, c.char_end, c.text"
 )
+# Matches chunks containing any word of the query text. plainto_tsquery ignores query operators in
+# user input but joins the words with AND, so one word missing from a chunk would hide the chunk.
+# Lexemes never contain spaces, so ' & ' can only be the operator.
+_QUERY_CTE = """
+query AS (
+    SELECT replace(plainto_tsquery('english', %(query_text)s)::text, ' & ', ' | ')::tsquery AS tsq
+)
+""".strip()
 
 
 def _filters(
@@ -72,13 +80,18 @@ def build_keyword_query(
     document_ids: Sequence[UUID] | None = None,
     source_types: Sequence[SourceType] | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    """Best full-text matches ranked by ``ts_rank_cd``."""
+    """Chunks containing any query word, best first.
+
+    ``ts_rank`` adds up a capped score per distinct word. ``ts_rank_cd`` would only count
+    occurrences here, because every single match satisfies an OR query on its own.
+    """
     clauses, params = _filters(document_ids, source_types)
-    clauses.insert(0, "fts @@ websearch_to_tsquery('english', %(query_text)s)")
+    clauses.insert(0, "fts @@ q.tsq")
     sql = f"""
-WITH hits AS (
-    SELECT id, ts_rank_cd(fts, websearch_to_tsquery('english', %(query_text)s)) AS score
-    FROM chunks
+WITH {_QUERY_CTE},
+hits AS (
+    SELECT id, ts_rank(fts, q.tsq) AS score
+    FROM chunks, query q
     {_where(clauses)}
     ORDER BY score DESC, id
     LIMIT %(top_k)s
@@ -108,9 +121,10 @@ def build_hybrid_query(
     both CTEs so filtered-out chunks never consume candidate slots.
     """
     clauses, params = _filters(document_ids, source_types)
-    keyword_clauses = ["fts @@ websearch_to_tsquery('english', %(query_text)s)", *clauses]
+    keyword_clauses = ["fts @@ q.tsq", *clauses]
     sql = f"""
-WITH vector_hits AS (
+WITH {_QUERY_CTE},
+vector_hits AS (
     SELECT id, row_number() OVER (ORDER BY embedding <=> %(query_embedding)s::vector) AS vector_rank
     FROM chunks
     {_where(clauses)}
@@ -118,10 +132,8 @@ WITH vector_hits AS (
     LIMIT %(candidate_limit)s
 ),
 keyword_hits AS (
-    SELECT id, row_number() OVER (
-        ORDER BY ts_rank_cd(fts, websearch_to_tsquery('english', %(query_text)s)) DESC, id
-    ) AS keyword_rank
-    FROM chunks
+    SELECT id, row_number() OVER (ORDER BY ts_rank(fts, q.tsq) DESC, id) AS keyword_rank
+    FROM chunks, query q
     {_where(keyword_clauses)}
     ORDER BY keyword_rank
     LIMIT %(candidate_limit)s

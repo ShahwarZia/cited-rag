@@ -5,6 +5,9 @@ from cited_rag.store.queries import build_hybrid_query, build_keyword_query, bui
 DOC_FILTER = "document_id = ANY(%(document_ids)s)"
 SOURCE_FILTER = "source_type = ANY(%(source_types)s)"
 EMBEDDING = [0.1, 0.2, 0.3]
+ANY_WORD_TSQUERY = (
+    "replace(plainto_tsquery('english', %(query_text)s)::text, ' & ', ' | ')::tsquery AS tsq"
+)
 
 
 def test_vector_query_without_filters() -> None:
@@ -53,8 +56,9 @@ def test_empty_filter_list_is_still_applied() -> None:
 
 def test_keyword_query_without_filters() -> None:
     sql, params = build_keyword_query(query_text="cats", top_k=4)
-    assert "ts_rank_cd(fts, websearch_to_tsquery('english', %(query_text)s)) AS score" in sql
-    assert "WHERE fts @@ websearch_to_tsquery('english', %(query_text)s)" in sql
+    assert ANY_WORD_TSQUERY in sql
+    assert "ts_rank(fts, q.tsq) AS score" in sql
+    assert "WHERE fts @@ q.tsq" in sql
     assert "LIMIT %(top_k)s" in sql
     assert params == {"query_text": "cats", "top_k": 4}
 
@@ -84,6 +88,9 @@ def test_hybrid_query_structure_and_params() -> None:
     )
     assert "vector_hits AS" in sql
     assert "keyword_hits AS" in sql
+    assert ANY_WORD_TSQUERY in sql
+    assert "ORDER BY ts_rank(fts, q.tsq) DESC, id" in sql
+    assert "WHERE fts @@ q.tsq" in sql
     assert "FULL OUTER JOIN keyword_hits k ON k.id = v.id" in sql
     assert "COALESCE(1.0 / (%(rrf_k)s + v.vector_rank), 0.0)" in sql
     assert "COALESCE(1.0 / (%(rrf_k)s + k.keyword_rank), 0.0)" in sql
