@@ -9,7 +9,8 @@ Playground as its reference client.
 
 ## Demo
 
-One of the benchmark questions, asked through the CLI from `backend/`:
+One of the benchmark questions, asked through the CLI from `backend/` with the three benchmark papers
+ingested:
 
 ```bash
 uv run cited-rag ask "How many bits do the UUIDs used as keys and values have?" --json
@@ -18,14 +19,14 @@ uv run cited-rag ask "How many bits do the UUIDs used as keys and values have?" 
 ```jsonc
 {
   "grounded": true,
-  "answer": "<answer text> [S1]",
+  "answer": "The UUIDs used as keys and values are 128-bit.",
   "citations": [
     {
       "source_id": "S1",
       // also chunk_id, document_id, source_type, char_start and char_end
       "filename": "lost_in_the_middle_2024.pdf",
       "page_number": 6,
-      "quote": "<text copied from the page>",
+      "quote": "All keys and values are 128-bit UUIDs.",
       "quote_verified": true
     }
   ],
@@ -40,9 +41,9 @@ uv run cited-rag ask "How many bits do the UUIDs used as keys and values have?" 
 chunk, never from the model. `quote_verified` is true only when code finds the quote in that chunk,
 ignoring case and extra whitespace.
 
-The values shown are the recorded `hybrid` result for this question in
-[`evals/results.json`](evals/results.json). The benchmark does not store answer text, so `answer`,
-`quote` and the `S1` id are placeholders.
+This is real output from a local run on a CPU; only the fields named in the comment are left out. The
+answer has no inline `[S1]` marker, because small models sometimes skip it. The citation is still
+checked and returned, and the Playground shows it as a link below the answer.
 
 To connect your own frontend, start with [`playground/README.md`](playground/README.md).
 
